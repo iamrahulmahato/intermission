@@ -1,0 +1,231 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0d0c0b;
+  --color-ink-2: #161412;
+  --color-ink-3: #211e1b;
+  --color-bone: #f0ece6;
+  --color-bone-dim: #b8b0a5;
+  --color-bone-faint: #8f877c;
+  --color-amber: #f2a541;
+  --color-ember: #e2683c;
+  --color-line: rgb(240 236 230 / 0.12);
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-spin-slow: spin 28s linear infinite;
+  --animate-marquee: marquee 60s linear infinite;
+}
+
+@theme inline {
+  --font-display: var(--font-dela), "Arial Black", system-ui, sans-serif;
+  --font-sans: var(--font-zen), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-dot: var(--font-dot16), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ink);
+    color: var(--color-bone);
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: rgb(242 165 65 / 0.35);
+    color: var(--color-bone);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-amber);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+/* Slate-style label: "No.03 · 孤独" */
+@utility slate {
+  font-family: var(--font-dot);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Film grain. Only `transform` animates, so it stays on the compositor. */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 0.9s steps(6) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-3%, 2%, 0); }
+  40% { transform: translate3d(2%, -3%, 0); }
+  60% { transform: translate3d(-2%, -1%, 0); }
+  80% { transform: translate3d(3%, 3%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* Slow Ken Burns zoom. Direction comes from --kb-x / --kb-y per quote. */
+.ken-burns {
+  animation: ken-burns 26s var(--ease-soft) infinite alternate;
+  transform-origin: center;
+  will-change: transform;
+}
+
+@keyframes ken-burns {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.14) translate3d(var(--kb-x, 1.5%), var(--kb-y, -1%), 0); }
+}
+
+/* Subtitle words appear one after another, like a line being spoken. */
+.subtitle-word {
+  display: inline;
+  opacity: 0;
+  animation: word-in 0.7s var(--ease-soft) forwards;
+  animation-delay: calc(var(--i, 0) * var(--word-step, 45ms) + 120ms);
+}
+
+@keyframes word-in {
+  to { opacity: 1; }
+}
+
+/* The sun disc rises a little on load. */
+.sun-rise {
+  animation: sun-rise 2.2s var(--ease-soft) both;
+}
+
+@keyframes sun-rise {
+  from { transform: translate3d(0, 18%, 0); opacity: 0; }
+  to { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Pop and Fizz idle loop. */
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5.5s infinite;
+}
+
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+.hop {
+  transform-box: fill-box;
+  animation: hop 3.8s var(--ease-soft) infinite;
+}
+
+@keyframes hop {
+  0%, 70%, 100% { transform: translate3d(0, 0, 0); }
+  80% { transform: translate3d(0, -14px, 0) rotate(20deg); }
+  90% { transform: translate3d(0, 0, 0); }
+}
+
+.sip {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: sip 6s ease-in-out infinite;
+}
+
+@keyframes sip {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  70%, 85% { transform: rotate(-4deg); }
+}
+
+.glow {
+  animation: glow 4s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { opacity: 0.55; }
+  to { opacity: 0.9; }
+}
+
+/* Ticket stub: notches cut out of both sides at the perforation. */
+.ticket {
+  --notch: 11px;
+  --perf: 72%;
+  mask:
+    radial-gradient(circle var(--notch) at var(--perf) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--perf) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+/* Share sheet: a native popover that rises from the bottom. */
+.share-sheet {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.25s var(--ease-soft),
+    transform 0.35s var(--ease-soft),
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+
+.share-sheet:popover-open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@starting-style {
+  .share-sheet:popover-open {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+}
+
+.share-sheet::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+/* Spoilers stay blurred until revealed. The blur itself never animates. */
+.spoiler-blur {
+  filter: blur(9px);
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .grain,
+  .ken-burns {
+    animation: none !important;
+  }
+
+  .subtitle-word {
+    opacity: 1;
+  }
+}

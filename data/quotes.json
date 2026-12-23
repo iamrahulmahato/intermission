@@ -1,0 +1,56 @@
+[
+  {
+    "id": "placeholder-quote-1",
+    "text": "Placeholder quote 1",
+    "character": "Example Character",
+    "title": "Example Movie",
+    "year": 2000,
+    "type": "movie",
+    "tmdb": null,
+    "anilistId": null,
+    "moods": [
+      "heartbreak",
+      "feeling-low",
+      "left-behind",
+      "lonely",
+      "failed",
+      "lost",
+      "overthinking",
+      "missing-someone",
+      "burnt-out",
+      "not-enough"
+    ],
+    "context": "A placeholder so the pages have something to show.",
+    "spoiler": false,
+    "translation": null,
+    "backdropPath": null,
+    "verified": false
+  },
+  {
+    "id": "placeholder-quote-2",
+    "text": "Placeholder quote 2",
+    "character": "Example Hero",
+    "title": "Example Anime",
+    "year": 2001,
+    "type": "anime",
+    "tmdb": null,
+    "anilistId": null,
+    "moods": [
+      "heartbreak",
+      "feeling-low",
+      "left-behind",
+      "lonely",
+      "failed",
+      "lost",
+      "overthinking",
+      "missing-someone",
+      "burnt-out",
+      "not-enough"
+    ],
+    "context": "Another placeholder. Add real quotes through /dev/add.",
+    "spoiler": false,
+    "translation": "sub",
+    "backdropPath": null,
+    "verified": false
+  }
+]
