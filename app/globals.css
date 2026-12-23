@@ -18,9 +18,9 @@
 }
 
 @theme inline {
-  --font-display: var(--font-dela), "Arial Black", system-ui, sans-serif;
-  --font-sans: var(--font-zen), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-dot: var(--font-dot16), ui-monospace, monospace;
+  --font-display: var(--font-dela), var(--font-dela-ja), "Arial Black", system-ui, sans-serif;
+  --font-sans: var(--font-zen), system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-dot: var(--font-dot16), var(--font-dot16-ja), ui-monospace, monospace;
 }
 
 @layer base {

@@ -22,10 +22,11 @@ Inspired by the owner's `inspire/` folder (poster-style anime landing pages, red
 
 Each mood has a muted signal color used for its number, stripe, and the sun disc on its page. Anime quotes use AniList's cover color as the accent when available.
 
-**Type** (all loaded with `next/font/google`)
+**Type** (self-hosted with `next/font/local`, downloaded once by `scripts/fetch-fonts.ts`, so builds never depend on Google Fonts)
 - Dela Gothic One: display (logo, mood names, big numbers).
 - Zen Kaku Gothic New: body text and the subtitle-style quote.
 - DotGothic16: small labels such as "No.03 · 孤独", like a film slate.
+- Japanese glyphs come from tiny subset files that contain only the characters the UI uses.
 
 **Motifs**
 - A low ember sun disc behind the home headline that rises slowly on load.
@@ -67,7 +68,7 @@ tests/               Vitest
 
 1. `data/quotes.json` is imported as a module and parsed with Zod once (a predictable value, so it is included in the static shell). Errors are formatted as `quotes.json entry #3 (id "...")`: field: problem`, without quote text.
 2. `npm run build` runs `scripts/validate-quotes.ts` first (`prebuild`) for a clean failure message.
-3. Pages are prerendered with `generateStaticParams`. Unknown slugs and ids call `notFound()` (`dynamicParams` is not available with Cache Components).
+3. Pages are prerendered with `generateStaticParams`. Unknown slugs and ids call `notFound()` (`dynamicParams` is not available with Cache Components). Pages read `params` inside a `<Suspense>` boundary, as instant-navigation validation requires, with a letterboxed placeholder as the fallback.
 4. Media is resolved per title by `getTitleMedia(titleKey)`, a `'use cache'` function with `cacheLife('days')`. On API failure it returns partial data and switches to `cacheLife('minutes')` so it retries soon. Cached functions return values instead of throwing.
 5. The fallback chain per quote: pinned `backdropPath`, then the best TMDB backdrop, then AniList banner, then AniList cover, then a gradient in the accent color.
 

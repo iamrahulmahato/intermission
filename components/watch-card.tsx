@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { Poster } from "@/lib/media/resolve";
-import { TYPE_LABELS, type QuoteType } from "@/lib/quotes/schema";
+import { TYPE_LABELS, type QuoteType } from "@/lib/quotes/types";
 import { site } from "@/lib/site";
 
 type Props = {
@@ -51,7 +51,7 @@ export function WatchCard({ title, year, type, poster, tagline, infoLink, accent
       </div>
       <div className="flex w-[28%] shrink-0 flex-col items-center justify-center gap-1 border-l-2 border-dashed border-ink/25 p-3 text-center">
         <span className="slate text-[0.6rem] text-ink/70">Admit one</span>
-        <span lang="ja" aria-hidden="true" className="font-display text-xl text-[#a63f1c]">
+        <span lang="ja" aria-hidden="true" className="whitespace-nowrap font-display text-xl text-[#a63f1c]">
           {site.nameJa}
         </span>
         {infoLink ? (

@@ -47,3 +47,7 @@ next-env.d.ts
 
 # temp files written by the dev tools
 /data/*.tmp
+
+# collector work files: unreviewed candidates stay local (remove these lines to sync them)
+/data/candidates.json
+/data/collector-state.json

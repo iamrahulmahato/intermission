@@ -1,5 +1,5 @@
 import { fnv1a } from "@/lib/quotes/ids";
-import type { QuoteType } from "@/lib/quotes/schema";
+import type { QuoteType } from "@/lib/quotes/types";
 import { tmdbPageUrl, tmdbSrc } from "./tmdb-urls";
 
 export const DEFAULT_ACCENT = "#F2A541";

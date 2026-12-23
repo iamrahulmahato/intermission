@@ -1,14 +1,8 @@
 import { z } from "zod";
 import { MOOD_SLUGS } from "@/lib/moods";
+import { QUOTE_TYPES, TYPE_LABELS, type QuoteType } from "./types";
 
-export const QUOTE_TYPES = ["movie", "series", "anime"] as const;
-export type QuoteType = (typeof QUOTE_TYPES)[number];
-
-export const TYPE_LABELS: Record<QuoteType, string> = {
-  movie: "Movie",
-  series: "Series",
-  anime: "Anime",
-};
+export { QUOTE_TYPES, TYPE_LABELS, type QuoteType };
 
 const KEBAB_CASE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TMDB_FILE_PATH = /^\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/;

@@ -1,32 +1,57 @@
 import type { Metadata, Viewport } from "next";
-import { Dela_Gothic_One, DotGothic16, Zen_Kaku_Gothic_New } from "next/font/google";
+import localFont from "next/font/local";
 import { MotionProvider } from "@/components/motion-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { fullTagline, getSiteUrl, site } from "@/lib/site";
 import "./globals.css";
 
-const display = Dela_Gothic_One({
+// Self-hosted (scripts/fetch-fonts.ts), so builds never depend on Google Fonts.
+// Japanese glyphs live in separate tiny families that the browser falls back to per character.
+const display = localFont({
+  src: "../assets/fonts/web/dela-gothic-one-latin-400-normal.woff2",
   weight: "400",
-  subsets: ["latin"],
   variable: "--font-dela",
   display: "swap",
 });
 
-const sans = Zen_Kaku_Gothic_New({
-  weight: ["400", "500", "700"],
-  subsets: ["latin"],
-  variable: "--font-zen",
+const displayJa = localFont({
+  src: "../assets/fonts/web/dela-gothic-one-ja-subset.woff2",
+  weight: "400",
+  variable: "--font-dela-ja",
   display: "swap",
+  preload: false,
 });
 
-const dot = DotGothic16({
+const sans = localFont({
+  src: [
+    { path: "../assets/fonts/web/zen-kaku-gothic-new-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../assets/fonts/web/zen-kaku-gothic-new-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../assets/fonts/web/zen-kaku-gothic-new-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-zen",
+  display: "swap",
+  // Only the display face (the LCP headline) is preloaded; body text swaps in.
+  preload: false,
+});
+
+const dot = localFont({
+  src: "../assets/fonts/web/dotgothic16-latin-400-normal.woff2",
   weight: "400",
-  subsets: ["latin"],
   variable: "--font-dot16",
   display: "swap",
   preload: false,
 });
+
+const dotJa = localFont({
+  src: "../assets/fonts/web/dotgothic16-ja-subset.woff2",
+  weight: "400",
+  variable: "--font-dot16-ja",
+  display: "swap",
+  preload: false,
+});
+
+const fontVariables = [display, displayJa, sans, dot, dotJa].map((font) => font.variable).join(" ");
 
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
@@ -47,7 +72,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${dot.variable}`}>
+    <html lang="en" className={fontVariables}>
       <body className="flex min-h-svh flex-col bg-ink text-bone">
         <a
           href="#main"

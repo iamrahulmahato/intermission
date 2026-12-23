@@ -13,5 +13,6 @@ export const DATA_FILES = {
 export function getScreenshotsDir(): string {
   const configured =
     process.env.SCREENSHOTS_DIR?.trim() || "some-personal-quote-collection/QUOTES";
-  return isAbsolute(configured) ? configured : join(process.cwd(), configured);
+  // Dev-only folder: keep it out of production file tracing, or every screenshot would ship.
+  return isAbsolute(configured) ? configured : join(/*turbopackIgnore: true*/ process.cwd(), configured);
 }

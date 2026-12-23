@@ -21,9 +21,15 @@ const nextConfig: NextConfig = {
     loaderFile: "./lib/media/image-loader.ts",
   },
   // Fonts for the generated Open Graph and share images are read from disk.
+  // Keys are picomatch globs, so the brackets of [id] are escaped.
   outputFileTracingIncludes: {
-    "/q/[id]/**": ["./assets/fonts/**"],
-    "/opengraph-image": ["./assets/fonts/**"],
+    "/q/\\[id\\]/**": ["./assets/fonts/*.woff"],
+    "/opengraph-image": ["./assets/fonts/*.woff"],
+  },
+  // Personal reference folders never ship with the server code.
+  outputFileTracingExcludes: {
+    "/*": ["./some-personal-quote-collection/**/*", "./inspire/**/*"],
+    "/**": ["./some-personal-quote-collection/**/*", "./inspire/**/*"],
   },
   turbopack: {
     rules: {

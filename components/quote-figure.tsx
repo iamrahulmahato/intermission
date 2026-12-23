@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { TYPE_LABELS } from "@/lib/quotes/schema";
+import { TYPE_LABELS } from "@/lib/quotes/types";
 import type { QuoteView } from "@/lib/quotes/views";
 
 type Size = "lg" | "md" | "sm";

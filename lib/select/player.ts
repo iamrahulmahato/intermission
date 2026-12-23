@@ -1,4 +1,4 @@
-import type { QuoteType } from "@/lib/quotes/schema";
+import type { QuoteType } from "@/lib/quotes/types";
 
 export type TypeFilter = "all" | QuoteType;
 export const TYPE_FILTERS: readonly TypeFilter[] = ["all", "movie", "series", "anime"];

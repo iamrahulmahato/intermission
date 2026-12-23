@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import { getTitleMedia } from "@/lib/media/get-title-media";
 import {
   chooseAccent,
@@ -10,7 +11,7 @@ import {
   type TitleMedia,
 } from "@/lib/media/resolve";
 import type { MoodSlug } from "@/lib/moods";
-import { getTitleForQuote } from "./index";
+import { allQuotes, allTitles, getTitleForQuote } from "./index";
 import type { Quote, QuoteSource, QuoteType } from "./schema";
 import type { TitleRef } from "./titles";
 
@@ -93,6 +94,19 @@ export async function getQuoteViews(quotes: readonly Quote[]): Promise<QuoteView
 export async function getQuoteView(quote: Quote): Promise<QuoteView> {
   const [view] = await getQuoteViews([quote]);
   return view!;
+}
+
+/** Every quote with its media, for pages that filter on the client (favorites). */
+export async function getAllQuoteViews(): Promise<QuoteView[]> {
+  "use cache";
+  cacheLife("hours");
+  return getQuoteViews(allQuotes);
+}
+
+export async function getAllTitleViews(): Promise<TitleView[]> {
+  "use cache";
+  cacheLife("hours");
+  return getTitleViews(allTitles);
 }
 
 export async function getTitleViews(titles: readonly TitleRef[]): Promise<TitleView[]> {
