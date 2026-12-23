@@ -59,9 +59,21 @@ const MediaWikiError = z.object({ error: z.object({ code: z.string() }) });
  * MediaWiki reports busy servers and replication lag as a 200 with an `error`
  * body. Those are worth one polite retry; anything else is returned as is.
  */
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+let lastWikiRequest = 0;
+
 async function requestMediaWiki(url: URL, options: RequestOptions): Promise<ApiResult<unknown>> {
   for (let attempt = 0; attempt < 2; attempt++) {
+    // Wikimedia asks for one request at a time; keep at least 1.5 s between them.
+    const wait = lastWikiRequest + 1500 - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastWikiRequest = Date.now();
+
     const result = await requestJson(url, { headers: { "user-agent": userAgent() } }, options);
+    if (!result.ok && result.reason === "rate-limited" && attempt === 0) {
+      await sleep(Math.min(30, result.retryAfterSeconds ?? 10) * 1000);
+      continue;
+    }
     if (!result.ok) return result;
     const error = MediaWikiError.safeParse(result.data);
     if (!error.success) return result;

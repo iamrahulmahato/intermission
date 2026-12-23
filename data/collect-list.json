@@ -1,0 +1,22 @@
+[
+  { "title": "Your Lie in April", "type": "anime" },
+  { "title": "Violet Evergarden", "type": "anime" },
+  { "title": "Naruto", "type": "anime" },
+  { "title": "One Piece", "type": "anime" },
+  { "title": "Fullmetal Alchemist: Brotherhood", "type": "anime" },
+  { "title": "Haikyuu!!", "type": "anime" },
+  { "title": "Mob Psycho 100", "type": "anime" },
+  { "title": "Frieren: Beyond Journey's End", "type": "anime" },
+  { "title": "Spirited Away", "type": "anime" },
+  { "title": "Your Name", "type": "anime" },
+  { "title": "The Shawshank Redemption", "type": "movie", "year": 1994 },
+  { "title": "Good Will Hunting", "type": "movie", "year": 1997 },
+  { "title": "The Pursuit of Happyness", "type": "movie", "year": 2006 },
+  { "title": "Kung Fu Panda", "type": "movie", "year": 2008 },
+  { "title": "Up", "type": "movie", "year": 2009, "page": "Up (2009 film)" },
+  { "title": "Soul", "type": "movie", "year": 2020, "page": "Soul (2020 film)" },
+  { "title": "Rocky Balboa", "type": "movie", "year": 2006 },
+  { "title": "The Lord of the Rings: The Fellowship of the Ring", "type": "movie", "year": 2001 },
+  { "title": "The Lord of the Rings: The Two Towers", "type": "movie", "year": 2002 },
+  { "title": "The Lord of the Rings: The Return of the King", "type": "movie", "year": 2003 }
+]

@@ -71,19 +71,24 @@ data/quotes.json has 1 problem:
   - entry #4 (id "example-movie-2000-example-character-1x2y3z4"): moods needs at least one mood
 ```
 
-## 5. Collect candidate quotes (optional)
+## 5. Get quotes from the APIs
+
+The APIs can't feed the live pages directly: Animechan's free tier allows only 10 requests an hour for the whole site, neither source has moods, and some lines are too dark for someone having a hard night. So the collector fetches them in advance, and you approve them in one place.
 
 ```bash
-npm run collect -- "Good Will Hunting"            # movies and series: Wikiquote
-npm run collect -- "Naruto" --anime --pages 2     # anime: Animechan
+npm run collect -- --list                         # every title in data/collect-list.json
+npm run collect -- "Good Will Hunting"            # one movie or series: Wikiquote
+npm run collect -- "Naruto" --anime --pages 2     # one anime: Animechan
 ```
 
-Options: `--movie`, `--series`, `--anime` (otherwise it guesses with AniList), `--year 1997`, `--page "Exact Wikiquote Page"`, `--pages N` (Animechan pages of 5 quotes), `--force` (fetch a title again).
+Edit `data/collect-list.json` to choose the titles. Each entry can have `type`, `year`, `page` (exact Wikiquote page) and `query` (the name Animechan uses, if it differs). Run `--list` again an hour later to pick up anime that hit the hourly limit.
+
+Options for one title: `--movie`, `--series`, `--anime` (otherwise it guesses with AniList), `--year 1997`, `--page "Exact Wikiquote Page"`, `--query "Animechan name"`, `--pages N` (Animechan pages of 5 quotes), `--force` (fetch a title again).
 
 - Candidates go to `data/candidates.json` with no moods and `verified: false`. The collector only prints counts.
 - Animechan's free tier allows **10 requests per hour**; the collector tracks this in `data/collector-state.json` and tells you when the next slot frees up.
 - Titles already fetched are skipped, and so are quotes already on the site or rejected before.
-- Review them at [http://localhost:3000/dev/review](http://localhost:3000/dev/review): trim long speeches, tag moods, tick "I checked the wording" if you compared it with the film, then **Approve** or **Reject**.
+- Review them at [http://localhost:3000/dev/review](http://localhost:3000/dev/review). Moods are suggested from the words in each line, and lines that mention things like death or revenge are flagged. Candidates with a mood, a year, a character, no flag and a sensible length are marked **Ready**: **Approve all ready** publishes them in one click (as unverified). Look at the rest one by one: trim long speeches, fix moods, tick "I checked the wording" if you compared it with the film, then **Approve** or **Reject**.
 - Wikiquote text is CC BY-SA 4.0. Approved quotes keep a link to their source page, shown on the quote's page.
 
 `data/candidates.json` and `data/collector-state.json` are git-ignored, so unreviewed text never gets published.

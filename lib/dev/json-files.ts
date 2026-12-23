@@ -1,4 +1,4 @@
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { parseJsonSafely } from "@/lib/quotes/read-json";
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -28,9 +28,29 @@ export async function readJsonArray(path: string, label: string): Promise<unknow
   return value;
 }
 
-/** Writes to a temp file first, then renames it over the original. */
+const RETRYABLE = new Set(["EPERM", "EACCES", "EBUSY"]);
+
+/**
+ * Writes to a temp file first, then renames it over the original. On Windows
+ * the rename can fail for a moment while an editor, indexer or antivirus has
+ * the file open, so it retries, and as a last resort writes in place.
+ */
 export async function writeJsonFile(path: string, value: unknown): Promise<void> {
+  const body = `${JSON.stringify(value, null, 2)}\n`;
   const temp = `${path}.${process.pid}.${Date.now()}.tmp`;
-  await writeFile(temp, `${JSON.stringify(value, null, 2)}\n`, "utf8");
-  await rename(temp, path);
+  await writeFile(temp, body, "utf8");
+  for (let attempt = 0; attempt < 8; attempt++) {
+    try {
+      await rename(temp, path);
+      return;
+    } catch (error) {
+      if (!RETRYABLE.has((error as NodeJS.ErrnoException).code ?? "")) {
+        await unlink(temp).catch(() => undefined);
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 60 * (attempt + 1)));
+    }
+  }
+  await writeFile(path, body, "utf8");
+  await unlink(temp).catch(() => undefined);
 }
