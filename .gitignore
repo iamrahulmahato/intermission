@@ -51,3 +51,4 @@ next-env.d.ts
 # collector work files: unreviewed candidates stay local (remove these lines to sync them)
 /data/candidates.json
 /data/collector-state.json
+/data/.write.lock

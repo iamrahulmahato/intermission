@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { fail, requestJson, type ApiResult, type RequestOptions } from "@/lib/media/http";
 import { normalizeForCompare } from "@/lib/quotes/ids";
+import type { QuoteType } from "@/lib/quotes/types";
 import { guessYear, parseWikiquotePage, type WikiQuote } from "./wikitext";
 
 export const ANIMECHAN_BASE = "https://api.animechan.io/v1";
@@ -61,17 +62,18 @@ const MediaWikiError = z.object({ error: z.object({ code: z.string() }) });
  */
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 let lastWikiRequest = 0;
+const ATTEMPTS = 3;
 
 async function requestMediaWiki(url: URL, options: RequestOptions): Promise<ApiResult<unknown>> {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    // Wikimedia asks for one request at a time; keep at least 1.5 s between them.
-    const wait = lastWikiRequest + 1500 - Date.now();
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    // Wikimedia asks for one request at a time; keep a gap between them.
+    const wait = lastWikiRequest + 2500 - Date.now();
     if (wait > 0) await sleep(wait);
     lastWikiRequest = Date.now();
 
     const result = await requestJson(url, { headers: { "user-agent": userAgent() } }, options);
-    if (!result.ok && result.reason === "rate-limited" && attempt === 0) {
-      await sleep(Math.min(30, result.retryAfterSeconds ?? 10) * 1000);
+    if (!result.ok && result.reason === "rate-limited" && attempt < ATTEMPTS - 1) {
+      await sleep(Math.min(45, result.retryAfterSeconds ?? 20) * 1000);
       continue;
     }
     if (!result.ok) return result;
@@ -80,7 +82,7 @@ async function requestMediaWiki(url: URL, options: RequestOptions): Promise<ApiR
     const code = error.data.error.code;
     const transient = code === "maxlag" || code.includes("too-busy") || code === "ratelimited";
     if (!transient) return code === "missingtitle" ? fail("not-found") : fail("bad-response");
-    if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 5000));
+    if (attempt < ATTEMPTS - 1) await sleep(8000);
   }
   return fail("rate-limited");
 }
@@ -91,13 +93,66 @@ const ParseResponse = z.object({
 
 export type WikiquotePage = { title: string; url: string; year: number | null; quotes: WikiQuote[] };
 
-/** Finds the best Wikiquote page for a film or series title: the first result that starts with the title. */
-export async function findWikiquotePage(title: string, options: RequestOptions = {}): Promise<ApiResult<string | null>> {
+/**
+ * Picks the Wikiquote page for a title from search results, strictly: the exact
+ * title, or the title with a disambiguation like "(2004 film)" or "(TV series)".
+ * Films and series prefer the disambiguated page, so "Norwegian Wood (film)"
+ * wins over the novel. Anything else is rejected rather than risk crediting
+ * quotes to the wrong title.
+ */
+export type PageHint = {
+  year?: number | null;
+  type?: QuoteType | null;
+  allowExact?: boolean;
+  /** Other names for the same title, e.g. AniList's romaji and English titles for an anime. */
+  alternates?: readonly string[];
+};
+
+export function pickWikiquotePage(results: readonly string[], title: string, hint: PageHint = {}): string | null {
+  const names = [title, ...(hint.alternates ?? [])];
+  for (const name of names) {
+    const match = pickForName(results, name, hint);
+    if (match) return match;
+  }
+  return null;
+}
+
+function pickForName(results: readonly string[], title: string, hint: PageHint): string | null {
+  const wanted = normalizeForCompare(title);
+  if (!wanted) return null;
+  const year = hint.year ? String(hint.year) : null;
+  // A one-word film or series title ("Luca", "Reacher") is too ambiguous on its own,
+  // and a film based on a book shares the book's page name: require "(film)" etc.
+  const oneWord = wanted.split(" ").filter(Boolean).length <= 1;
+  const allowExact = hint.allowExact ?? !(oneWord && (hint.type === "movie" || hint.type === "series"));
+  const film = [year && `${year} film`, "film"];
+  const series = [year && `${year} tv series`, "tv series", "series", "animated series", "miniseries"];
+  const anime = ["anime", "tv series", "film", year && `${year} film`, "manga"];
+  const suffixes =
+    hint.type === "movie" ? [...film, ""] : hint.type === "series" ? [...series, ""] : hint.type === "anime" ? ["", ...anime] : ["", ...film, ...series];
+
+  const normalized = results.map((result) => ({ result, key: normalizeForCompare(result) }));
+  for (const suffix of suffixes) {
+    if (suffix === null || suffix === undefined) continue;
+    if (suffix === "" && !allowExact) continue;
+    const target = suffix ? `${wanted} ${suffix}` : wanted;
+    const match = normalized.find((entry) => entry.key === target);
+    if (match) return match.result;
+  }
+  return null;
+}
+
+/** Finds the Wikiquote page for a title, using the strict matching above. */
+export async function findWikiquotePage(
+  title: string,
+  options: RequestOptions = {},
+  hint: PageHint = {},
+): Promise<ApiResult<string | null>> {
   const url = new URL(WIKIQUOTE_API);
   url.searchParams.set("action", "query");
   url.searchParams.set("list", "search");
   url.searchParams.set("srsearch", title);
-  url.searchParams.set("srlimit", "8");
+  url.searchParams.set("srlimit", "15");
   url.searchParams.set("format", "json");
   url.searchParams.set("formatversion", "2");
   url.searchParams.set("maxlag", "5");
@@ -105,9 +160,7 @@ export async function findWikiquotePage(title: string, options: RequestOptions =
   if (!result.ok) return result;
   const parsed = SearchResponse.safeParse(result.data);
   if (!parsed.success) return fail("bad-response");
-  const wanted = normalizeForCompare(title);
-  const match = parsed.data.query.search.find((item) => normalizeForCompare(item.title).startsWith(wanted));
-  return { ok: true, data: match?.title ?? null };
+  return { ok: true, data: pickWikiquotePage(parsed.data.query.search.map((item) => item.title), title, hint) };
 }
 
 export function wikiquoteUrl(pageTitle: string): string {

@@ -1,11 +1,55 @@
-import { readFile, rename, unlink, writeFile } from "node:fs/promises";
+import { open, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { DATA_FILES } from "@/lib/data-files";
 import { parseJsonSafely } from "@/lib/quotes/read-json";
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const lockPath = () => join(DATA_FILES.dir, ".write.lock");
+const STALE_MS = 60_000;
+
+/**
+ * A lock file shared by every process that writes the data files: the dev
+ * server (/dev/add, /dev/review) and the collector. Without it, approving in
+ * the browser while the collector runs could lose one side's changes.
+ */
+async function acquireLock(timeoutMs = 45_000): Promise<() => Promise<void>> {
+  const path = lockPath();
+  const started = Date.now();
+  for (;;) {
+    try {
+      const handle = await open(path, "wx");
+      await handle.writeFile(String(process.pid));
+      await handle.close();
+      return () => unlink(path).catch(() => undefined);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+      const info = await stat(path).catch(() => null);
+      if (info && Date.now() - info.mtimeMs > STALE_MS) {
+        await unlink(path).catch(() => undefined);
+        continue;
+      }
+      if (Date.now() - started > timeoutMs) {
+        throw new Error("Another process is still writing the data files. Try again in a moment.");
+      }
+      await sleep(120);
+    }
+  }
+}
 
 let queue: Promise<unknown> = Promise.resolve();
 
-/** Runs file updates one at a time, so two saves can't overwrite each other. */
+/** Runs a read-modify-write of the data files while holding the shared lock. */
 export function withFileLock<T>(task: () => Promise<T>): Promise<T> {
-  const run = queue.then(task, task);
+  const run = queue
+    .catch(() => undefined)
+    .then(async () => {
+      const release = await acquireLock();
+      try {
+        return await task();
+      } finally {
+        await release();
+      }
+    });
   queue = run.catch(() => undefined);
   return run;
 }
@@ -48,7 +92,7 @@ export async function writeJsonFile(path: string, value: unknown): Promise<void>
         await unlink(temp).catch(() => undefined);
         throw error;
       }
-      await new Promise((resolve) => setTimeout(resolve, 60 * (attempt + 1)));
+      await sleep(60 * (attempt + 1));
     }
   }
   await writeFile(path, body, "utf8");

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { DATA_FILES } from "@/lib/data-files";
-import { readJsonFile, writeJsonFile } from "@/lib/dev/json-files";
+import { readJsonFile, withFileLock, writeJsonFile } from "@/lib/dev/json-files";
 
 /**
  * What the collector remembers between runs. It holds titles, timestamps and
@@ -30,6 +30,16 @@ export async function readState(path: string = DATA_FILES.collectorState): Promi
 
 export async function writeState(state: CollectorState, path: string = DATA_FILES.collectorState): Promise<void> {
   await writeJsonFile(path, state);
+}
+
+/** Read-modify-write of the state under the shared data lock. */
+export function updateState(change: (state: CollectorState) => void): Promise<CollectorState> {
+  return withFileLock(async () => {
+    const state = await readState();
+    change(state);
+    await writeState(state);
+    return state;
+  });
 }
 
 export function fetchedKey(source: string, title: string): string {

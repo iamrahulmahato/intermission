@@ -60,8 +60,39 @@ export type ParseOptions = { minLength?: number; maxLength?: number };
  * Pulls single-speaker quotes from a Wikiquote page: top-level bullets under a
  * character's heading. Dialogue, taglines, cast lists and notes are skipped.
  */
-type Pending = { character: string; parts: string[]; section: string };
+/** Sections whose dialogue blocks are still worth reading (unlike taglines or cast lists). */
+const NEVER_QUOTES =
+  /^(taglines?|cast|voice cast|crew|credits|external links?|see also|about|quotes? about|references|notes|sources|trivia|misattributed|disputed|unsourced|production|reception|soundtrack)\b/i;
 
+type Pending = { character: string; parts: string[]; section: string };
+type BlockLine = { speaker: string; text: string };
+
+/** ":'''Name''': words", ":'''Name:''' words" or ":Name: words" in dialogue. */
+function dialogueSpeaker(content: string): { speaker: string; rest: string } | null {
+  const bold = /^'''([^']{1,60}?):?'''\s*:?\s*(.+)$/.exec(content);
+  if (bold?.[1] && bold[2]) return { speaker: cleanWikitext(bold[1]), rest: bold[2] };
+  const plain = /^((?:\[\[[^\]]{1,60}\]\]|[A-Z][\w.'’-]*)(?:\s+(?:\[\[[^\]]{1,60}\]\]|[A-Z][\w.'’-]*)){0,3}):\s+(.+)$/.exec(content);
+  if (plain?.[1] && plain[2]) return { speaker: cleanWikitext(plain[1]), rest: plain[2] };
+  return null;
+}
+
+/** Stage directions in square brackets are not spoken, so they don't belong in the quote. */
+function spokenText(parts: readonly string[]): string {
+  return parts
+    .map((part) => cleanWikitext(part).replace(/\[[^\]]*\]/g, " "))
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .replace(/^["“]|["”]$/g, "")
+    .trim();
+}
+
+/**
+ * Pulls single-speaker quotes from a Wikiquote page:
+ * - top-level bullets under a character's heading (or with the speaker inline), and
+ * - dialogue blocks (between "----" lines) in which only one character speaks.
+ * Exchanges between several characters, taglines, cast lists and notes are skipped.
+ */
 export function parseWikiquotePage(wikitext: string, options: ParseOptions = {}): WikiQuote[] {
   const minLength = options.minLength ?? 12;
   // Long speeches are kept: the owner can trim them to the exact part they want in /dev/review.
@@ -69,58 +100,90 @@ export function parseWikiquotePage(wikitext: string, options: ParseOptions = {})
   const headings: { level: number; text: string }[] = [];
   const quotes: WikiQuote[] = [];
   let pending: Pending | null = null;
+  let block: BlockLine[] = [];
 
-  const flush = () => {
-    if (!pending) return;
-    const text = pending.parts
-      .map((part) => cleanWikitext(part))
-      .filter(Boolean)
-      .join(" ")
-      .replace(/^["“]|["”]$/g, "")
-      .trim();
-    if (pending.character && text.length >= minLength && text.length <= maxLength) {
-      quotes.push({ character: pending.character, text, section: pending.section });
-    }
+  const sectionName = () => headings[headings.length - 1]?.text ?? "";
+  const keep = (character: string, text: string, section: string) => {
+    if (character && text.length >= minLength && text.length <= maxLength) quotes.push({ character, text, section });
+  };
+
+  const flushPending = () => {
+    if (pending) keep(pending.character, spokenText(pending.parts), pending.section);
     pending = null;
+  };
+
+  const flushBlock = () => {
+    const speakers = new Set(block.map((line) => line.speaker.toLowerCase()));
+    if (block.length > 0 && speakers.size === 1 && !headings.some((h) => NEVER_QUOTES.test(h.text))) {
+      keep(block[0]!.speaker, spokenText(block.map((line) => line.text)), sectionName());
+    }
+    block = [];
+  };
+
+  const flushAll = () => {
+    flushPending();
+    flushBlock();
   };
 
   for (const rawLine of wikitext.split(/\r?\n/)) {
     const line = rawLine.trim();
     const heading = headingOf(line);
     if (heading) {
-      flush();
+      flushAll();
       while (headings.length && headings[headings.length - 1]!.level >= heading.level) headings.pop();
       headings.push(heading);
       continue;
     }
 
-    // A ":" line right after a bullet continues the same speech.
-    if (pending && /^:(?!:)/.test(line)) {
-      pending.parts.push(line.replace(/^:\s*/, ""));
+    if (line === "" || /^-{4,}$/.test(line)) {
+      flushAll();
       continue;
     }
 
-    if (!/^\*(?!\*)/.test(line)) {
-      // Sub-bullets (notes) and blank lines end nothing; anything else ends the quote.
-      if (!/^\*\*/.test(line) && line !== "") flush();
+    if (/^:/.test(line)) {
+      const content = line.replace(/^:+\s*/, "");
+      const speech = dialogueSpeaker(content);
+      if (speech) {
+        // A reply after a bullet turns the bullet into the start of an exchange.
+        if (pending) {
+          block.push({ speaker: pending.character, text: pending.parts.join(" ") });
+          pending = null;
+        }
+        block.push({ speaker: speech.speaker, text: speech.rest });
+      } else if (pending) {
+        // A plain ":" line right after a bullet continues the same speech.
+        pending.parts.push(content);
+      }
+      // Otherwise it's a stage direction inside a dialogue block: ignore it.
       continue;
     }
 
-    flush();
+    if (/^\*\*/.test(line)) continue; // Notes under a quote.
+
+    if (!/^\*/.test(line)) {
+      flushAll();
+      continue;
+    }
+
+    flushAll();
     if (headings.length === 0) continue;
-    if (headings.some((h) => SKIPPED_SECTIONS.test(h.text))) continue;
 
     const body = line.replace(/^\*\s*/, "");
-    const inline = inlineSpeaker(body);
+    const inline = inlineSpeaker(body) ?? dialogueSpeaker(body);
+    const skipped = headings.some((h) => SKIPPED_SECTIONS.test(h.text));
+
+    if (inline) {
+      // "* '''Name''': words" may start an exchange; the block decides once it ends.
+      if (!headings.some((h) => NEVER_QUOTES.test(h.text))) block = [{ speaker: inline.speaker, text: inline.rest }];
+      continue;
+    }
+    if (skipped) continue;
+
     const specific = [...headings].reverse().find((h) => !GENERIC_SECTIONS.test(h.text));
-    pending = {
-      character: inline?.speaker ?? specific?.text ?? "",
-      parts: [inline?.rest ?? body],
-      section: headings[headings.length - 1]!.text,
-    };
+    pending = { character: specific?.text ?? "", parts: [body], section: sectionName() };
   }
 
-  flush();
+  flushAll();
   return quotes;
 }
 

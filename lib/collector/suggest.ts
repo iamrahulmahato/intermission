@@ -5,16 +5,46 @@ import { MOODS, type MoodSlug } from "@/lib/moods";
  * still decides. Multi-word hints like "give up" match whole phrases.
  */
 const MOOD_HINTS: Record<MoodSlug, readonly string[]> = {
-  heartbreak: ["love", "loved", "loving", "heart", "heartbreak", "breakup", "apart", "goodbye", "leave", "leaving", "left me"],
-  "feeling-low": ["sad", "sadness", "cry", "cried", "crying", "tears", "pain", "hurt", "hurts", "smile", "happy", "happiness", "hope", "light", "rain"],
-  "left-behind": ["behind", "slow", "pace", "catch up", "late", "others", "everyone else", "step", "steps", "one step", "walk", "keep walking"],
-  lonely: ["alone", "lonely", "loneliness", "friend", "friends", "nobody", "no one", "together", "by myself", "on my own"],
-  failed: ["fail", "failed", "failure", "mistake", "mistakes", "lose", "losing", "defeat", "fall", "fell", "get up", "stand up", "try again", "rejected", "loser"],
-  lost: ["future", "path", "road", "direction", "choose", "choice", "decide", "dream", "dreams", "purpose", "journey", "meaning", "lost"],
-  overthinking: ["think", "thinking", "thought", "thoughts", "worry", "worried", "mind", "regret", "afraid", "fear", "doubt", "what if"],
-  "missing-someone": ["miss", "missed", "missing", "memory", "memories", "remember", "gone", "forget", "forgotten", "see you again", "goodbye"],
-  "burnt-out": ["tired", "rest", "give up", "keep going", "keep moving", "exhausted", "effort", "hard work", "carry", "weight", "breathe"],
-  "not-enough": ["strong", "strength", "stronger", "weak", "weakness", "worth", "better", "enough", "believe", "yourself", "talent", "special", "proud"],
+  heartbreak: [
+    "love", "loved", "loving", "loves", "in love", "heart", "hearts", "heartbreak", "broken heart", "breakup", "apart",
+    "goodbye", "leave", "leaving", "left me", "romance", "kiss", "lover", "falling in love", "fall in love",
+  ],
+  "feeling-low": [
+    "sad", "sadness", "sorrow", "grief", "cry", "cried", "crying", "tears", "pain", "hurt", "hurts", "smile", "smiling",
+    "happy", "happiness", "joy", "laugh", "laughter", "hope", "hopes", "light", "sunshine", "rain", "bad day", "cheer up",
+  ],
+  "left-behind": [
+    "behind", "slow", "pace", "catch up", "late", "others", "everyone else", "step", "steps", "one step", "walk",
+    "keep walking", "someday", "one day", "wait", "waiting", "begin", "beginning", "start over", "too late", "never too late",
+  ],
+  lonely: [
+    "alone", "lonely", "loneliness", "friend", "friends", "friendship", "nobody", "no one", "together", "by myself",
+    "on my own", "family", "belong", "home", "stranger", "strangers", "company", "each other",
+  ],
+  failed: [
+    "fail", "failed", "failure", "failing", "mistake", "mistakes", "lose", "losing", "defeat", "fall", "fell", "fallen",
+    "get up", "stand up", "try again", "try", "trying", "tried", "rejected", "loser", "win", "practice", "second chance", "quit",
+  ],
+  lost: [
+    "future", "path", "road", "direction", "choose", "choice", "choices", "decide", "dream", "dreams", "purpose",
+    "journey", "meaning", "lost", "destiny", "fate", "find yourself", "who you are", "meant to be", "somewhere",
+  ],
+  overthinking: [
+    "think", "thinking", "thought", "thoughts", "worry", "worried", "worrying", "mind", "regret", "afraid", "fear",
+    "scared", "doubt", "what if", "nervous", "anxious", "calm", "peace", "question", "questions", "answer", "answers",
+  ],
+  "missing-someone": [
+    "miss", "missed", "missing", "memory", "memories", "remember", "gone", "forget", "forgotten", "see you again",
+    "goodbye", "father", "mother", "dad", "mom", "always with you", "never forget", "heaven",
+  ],
+  "burnt-out": [
+    "tired", "rest", "give up", "giving up", "keep going", "keep moving", "exhausted", "effort", "hard work", "carry",
+    "weight", "breathe", "struggle", "struggling", "keep fighting", "slow down", "sleep", "endure", "persevere",
+  ],
+  "not-enough": [
+    "strong", "strength", "stronger", "weak", "weakness", "worth", "better", "enough", "believe", "yourself", "talent",
+    "special", "proud", "brave", "courage", "hero", "deserve", "capable", "matter", "matters", "confidence", "great",
+  ],
 };
 
 /** Words that often mean a line is too dark for this site. A flag, not a verdict. */

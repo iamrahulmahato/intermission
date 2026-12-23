@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildCandidates } from "@/lib/collector/build";
 import { CandidateSchema } from "@/lib/collector/candidate-schema";
+import { pickWikiquotePage } from "@/lib/collector/sources";
 import { rateWindow } from "@/lib/collector/state";
 import { cleanWikitext, guessYear, parseWikiquotePage } from "@/lib/collector/wikitext";
 import { textFingerprint } from "@/lib/quotes/ids";
@@ -28,8 +29,19 @@ const page = `
 == Dialogue ==
 * '''Ada''': A made-up dialogue line that must be skipped.
 : '''Ben''': Another one.
+----
+:'''Ada''': A made-up exchange line that must be skipped.
+:'''Ben''': A made-up reply that must be skipped too.
+----
+:'''Cara''': A made-up monologue that is kept,
+:[Cara looks away]
+:'''Cara:''' and it carries on in a second line.
+----
+:Dev Example: A made-up plain-speaker line that is kept.
 
 == Taglines ==
+----
+:'''Ada''': A made-up tagline block that must be skipped.
 * A made-up tagline that must be skipped.
 
 == Cast ==
@@ -45,6 +57,8 @@ describe("wikitext parsing", () => {
       ["Ben Example", "A made-up line under a season heading, still Ben's."],
       ["Ben Example", "A made-up speech that starts here and carries on in a continuation line."],
       ["Cara Example", "A made-up line from a character listed under a generic heading."],
+      ["Cara", "A made-up monologue that is kept, and it carries on in a second line."],
+      ["Dev Example", "A made-up plain-speaker line that is kept."],
     ]);
   });
 
@@ -55,6 +69,31 @@ describe("wikitext parsing", () => {
   it("guesses the year from the first sentence", () => {
     expect(guessYear(page)).toBe(2004);
     expect(guessYear("No year here.")).toBeNull();
+  });
+});
+
+describe("Wikiquote page matching", () => {
+  const results = ["Test Film (novel)", "Test Film (2004 film)", "Test Film", "Test Show (TV series)", "Testing Things", "Test"];
+
+  it("prefers the film page for films and the series page for series", () => {
+    expect(pickWikiquotePage(results, "Test Film", { type: "movie", year: 2004 })).toBe("Test Film (2004 film)");
+    expect(pickWikiquotePage(results, "Test Show", { type: "series" })).toBe("Test Show (TV series)");
+  });
+
+  it("uses the exact page for anime and unknown types", () => {
+    expect(pickWikiquotePage(results, "Test Film", { type: "anime" })).toBe("Test Film");
+    expect(pickWikiquotePage(results, "test film!", {})).toBe("Test Film");
+  });
+
+  it("needs a disambiguated page for one-word film titles or when exact pages are turned off", () => {
+    expect(pickWikiquotePage(["Coco", "Coco (2017 film)"], "Coco", { type: "movie", year: 2017 })).toBe("Coco (2017 film)");
+    expect(pickWikiquotePage(["Coco"], "Coco", { type: "movie" })).toBeNull();
+    expect(pickWikiquotePage(["Test Novel"], "Test Novel", { type: "movie", allowExact: false })).toBeNull();
+  });
+
+  it("never falls back to a page that only starts with the title", () => {
+    expect(pickWikiquotePage(["Coco Example Person", "Testing Things"], "Coco", { type: "movie" })).toBeNull();
+    expect(pickWikiquotePage(results, "Tes", {})).toBeNull();
   });
 });
 
