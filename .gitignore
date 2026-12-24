@@ -47,6 +47,8 @@ next-env.d.ts
 
 # temp files written by the dev tools
 /data/*.tmp
+# local copies of data/quotes.json made by migration scripts
+/data/backups/
 
 # collector work files: unreviewed candidates stay local (remove these lines to sync them)
 /data/candidates.json

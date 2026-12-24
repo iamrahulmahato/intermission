@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { HelpLink } from "./help-link";
+import { HeartIcon } from "./icons";
 
 const links = [
   { href: "/#moods", label: "Moods" },
@@ -57,6 +58,20 @@ export function SiteFooter() {
               {site.nameJa}
             </span>{" "}
             {site.name}: a short break in the middle of a hard day.
+          </p>
+          <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-bone-dim">
+            Made with
+            <HeartIcon filled className="size-4 text-ember" />
+            <span className="sr-only">love</span>
+            by
+            <a
+              href={site.maker.instagramUrl}
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center font-bold text-bone underline decoration-line underline-offset-4 hover:decoration-bone"
+            >
+              @{site.maker.instagram}
+              <span className="sr-only"> on Instagram</span>
+            </a>
           </p>
         </div>
       </div>

@@ -6,7 +6,7 @@ A small, free website for people having a hard time. Pick what you're going thro
 
 No accounts, no ads, no tracking. Saved quotes stay in the visitor's browser.
 
-> The working name was "Second Act". To rename the site, edit `lib/site.ts`.
+> The working name was "Second Act". To rename the site, edit `lib/site.ts`. The same file holds your Instagram credit (`maker`) and the notes shown under "A note from Rahul" (`makerNotes`, one per day).
 
 ---
 
@@ -101,7 +101,7 @@ Options for one title: `--movie`, `--series`, `--anime` (otherwise it guesses wi
 - Candidates go to `data/candidates.json` with no moods and `verified: false`. The collector only prints counts.
 - Animechan's free tier allows **10 requests per hour**; the collector tracks this in `data/collector-state.json` and tells you when the next slot frees up.
 - Titles already fetched are skipped, and so are quotes already on the site or rejected before.
-- Review them at [http://localhost:3000/dev/review](http://localhost:3000/dev/review). Moods are suggested from the words in each line, and lines that mention things like death or revenge are flagged. Candidates with a mood, a year, a character, no flag and a sensible length are marked **Ready**: **Approve all ready** publishes them in one click (as unverified). Look at the rest one by one: trim long speeches, fix moods, tick "I checked the wording" if you compared it with the film, then **Approve** or **Reject**.
+- Review them at [http://localhost:3000/dev/review](http://localhost:3000/dev/review). Moods are suggested from the words in each line (at most two; "Need perspective" only when nothing else fits or the line is clearly reflective), and lines that mention things like death or revenge are flagged. Candidates with a mood, a year, a character, no flag and a sensible length are marked **Ready**: **Approve all ready** publishes them in one click (as unverified). Look at the rest one by one: trim long speeches, fix moods, tick "I checked the wording" if you compared it with the film, then **Approve** or **Reject**.
 - Wikiquote text is CC BY-SA 4.0. Approved quotes keep a link to their source page, shown on the quote's page.
 
 `data/candidates.json` and `data/collector-state.json` are git-ignored, so unreviewed text never gets published.
@@ -131,7 +131,7 @@ Media is cached for a day, the quote of the day turns over hourly at most, and s
 | Path | What it is |
 |---|---|
 | `data/quotes.json` | The quotes. Validated with Zod (`lib/quotes/schema.ts`). |
-| `lib/moods.ts` | The ten moods: labels, lines, Japanese labels, colors. |
+| `lib/moods.ts` | The eleven moods: labels, lines, Japanese labels, colors. |
 | `lib/media/` | TMDB and AniList clients, the image fallback chain, the TMDB image loader. |
 | `lib/select/` | The no-repeat shuffle and the quote of the day. |
 | `app/` | Pages: home, `/mood/[slug]`, `/q/[id]` (with OG and share images), `/titles`, `/favorites`, `/help`, `/about`, and `/dev/*`. |

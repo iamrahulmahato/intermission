@@ -69,14 +69,14 @@ The last mood was added later for thought-provoking lines. It follows the same c
 
 ## 3. Pages
 
-3.1 Home `/`: tagline, mood cards, "Quote of the day" (the same for everyone on a given UTC day), and a "Surprise me" button.
+3.1 Home `/`: tagline, mood cards, "Quote of the day" (the same for everyone on a given UTC day), a "Surprise me" button, and "A note from Rahul" (see 3.11).
 
 3.2 Mood page `/mood/[slug]`:
 - One quote at a time, full screen, styled like a film subtitle over the still, with a credit line (character, title, year).
 - Buttons: Another one, Save, Share, Copy. Swipe on phones, arrow keys on desktop.
 - Filter: All / Movies / Series / Anime.
 - No quote repeats until every quote in that mood has been shown (tracked in sessionStorage).
-- After the last one, a gentle end card offers: save a favorite, try another mood, start over, or talk to someone.
+- After the last one, a gentle end card offers: save a favorite, try another mood, start over, or talk to someone. It also shows the maker's note of the day.
 - A mood with no quotes shows a calm empty state.
 
 3.3 Under each quote, a "Watch it when you're ready" card: poster, title, year, and the TMDB tagline (or the first sentence of the overview when there is no tagline).
@@ -95,11 +95,13 @@ The last mood was added later for thought-provoking lines. It follows the same c
 
 3.10 Spoilers: quotes with `spoiler: true` stay blurred until tapped, on every page. Their Open Graph and share images do not show the text.
 
+3.11 The maker: the footer of every page says "Made with ♥ by @iamrahulmahato", linking to https://www.instagram.com/iamrahulmahato/. The home page and the end card show one short note from the maker, changing once a day (UTC). The notes live in `lib/site.ts` (`makerNotes`). They are the owner's own words, never quotes from a title, and follow the voice rules: warm, short, no toxic positivity, no lecturing.
+
 ## 4. Developer tools (development only, 404 in production)
 
 4.1 `/dev/add`: the owner types a quote and the character, searches the title on TMDB, picks moods, optionally pins a still, and saves. Saving appends the quote to `data/quotes.json` with `verified: true`. A side panel shows the owner's screenshots from `some-personal-quote-collection/QUOTES` so they can type quotes from them.
 
-4.2 `/dev/review`: the owner tags moods, fills missing fields, and approves or rejects collector candidates. Approving moves the candidate into `data/quotes.json`. Rejecting removes it and remembers it so the collector does not fetch it again.
+4.2 `/dev/review`: the owner tags moods, fills missing fields, and approves or rejects collector candidates. Approving moves the candidate into `data/quotes.json`. Rejecting removes it and remembers it so the collector does not fetch it again. Moods are pre-filled from hint words in the line: at most two, and a second mood only when it is at least half as strong as the first. "Need perspective" is a fallback, used when no other mood matches or added when the line is clearly reflective. The owner can change any suggestion before approving.
 
 4.3 Server actions behind these pages refuse to run outside development.
 

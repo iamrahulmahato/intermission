@@ -39,6 +39,8 @@ type Props = {
   mood: PlayerMood;
   quotes: QuoteView[];
   openingId: string | null;
+  /** Today's few words from the maker, shown on the end card. */
+  note: string;
   showDevBadges: boolean;
 };
 
@@ -63,7 +65,7 @@ function countByType(quotes: readonly QuoteView[]): Record<TypeFilter, number> {
   };
 }
 
-export function QuotePlayer({ mood, quotes, openingId, showDevBadges }: Props) {
+export function QuotePlayer({ mood, quotes, openingId, note, showDevBadges }: Props) {
   const [state, update] = usePlayerState(mood.slug, openingId);
   const { toggle } = useFavorites();
 
@@ -172,7 +174,7 @@ export function QuotePlayer({ mood, quotes, openingId, showDevBadges }: Props) {
         {quotes.length === 0 ? (
           <EmptyMood label={mood.label} />
         ) : state.ended || !current ? (
-          <EndCard moodLabel={mood.label} onBack={previous} onRestart={startOver} />
+          <EndCard moodLabel={mood.label} note={note} onBack={previous} onRestart={startOver} />
         ) : (
           <>
             <div aria-live="polite">

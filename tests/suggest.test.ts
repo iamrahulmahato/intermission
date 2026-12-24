@@ -19,9 +19,19 @@ describe("mood suggestions", () => {
     expect(moodStrength("A made-up line about a kettle")).toBe(0);
   });
 
-  it("returns at most three moods and nothing when no hint matches", () => {
-    expect(suggestMoods("love friends future worry tired strong miss sad behind fail").length).toBeLessThanOrEqual(3);
+  it("returns at most two moods by default and nothing when no hint matches", () => {
+    expect(suggestMoods("love friends future worry tired strong miss sad behind fail").length).toBeLessThanOrEqual(2);
     expect(suggestMoods("A made-up line about a kettle")).toEqual([]);
+  });
+
+  it("uses Need perspective only as a fallback, not for every line", () => {
+    expect(suggestMoods("A made-up line about life, time and love")).toEqual(["heartbreak"]);
+    expect(suggestMoods("A made-up line about life and the world")).toEqual(["perspective"]);
+  });
+
+  it("counts phrases more than single words and drops weak second moods", () => {
+    expect(suggestMoods("Made-up: never give up on the road")[0]).toBe("burnt-out");
+    expect(suggestMoods("Made-up: you are not alone, my friends are here, I remember")).toEqual(["lonely"]);
   });
 });
 

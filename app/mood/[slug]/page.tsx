@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { QuotePlayer } from "@/components/quote-player";
 import { StageFallback } from "@/components/stage-fallback";
+import { makerNoteFor } from "@/lib/maker-note";
 import { MOODS, getMood, isMoodSlug, moodNumber, type MoodSlug } from "@/lib/moods";
 import { getQuotesForMood } from "@/lib/quotes";
 import { getQuoteViews } from "@/lib/quotes/views";
@@ -19,8 +20,10 @@ async function getMoodData(slug: MoodSlug) {
   cacheLife("hours");
   const quotes = getQuotesForMood(slug);
   const views = await getQuoteViews(quotes);
-  const opening = pickForDay(quotes, new Date(), slug);
-  return { views, openingId: opening?.id ?? null };
+  const now = new Date();
+  const opening = pickForDay(quotes, now, slug);
+  const note = makerNoteFor(now, MOODS.findIndex((mood) => mood.slug === slug));
+  return { views, openingId: opening?.id ?? null, note };
 }
 
 export async function generateMetadata({ params }: PageProps<"/mood/[slug]">): Promise<Metadata> {
@@ -40,13 +43,14 @@ async function MoodStage({ params }: { params: PageProps<"/mood/[slug]">["params
   const mood = getMood(slug);
   if (!mood) notFound();
 
-  const { views, openingId } = await getMoodData(slug);
+  const { views, openingId, note } = await getMoodData(slug);
 
   return (
     <QuotePlayer
       mood={{ ...mood, number: moodNumber(slug) }}
       quotes={views}
       openingId={openingId}
+      note={note}
       showDevBadges={process.env.NODE_ENV === "development"}
     />
   );

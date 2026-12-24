@@ -30,8 +30,13 @@ Each task ends with `npm run lint`, `npm run typecheck`, and `npm test` passing.
 - [x] 3.2 Quote collector `npm run collect` (Animechan, Wikiquote), rate limits, dedupe, counts-only output.
 - [x] 3.3 `/dev/review`: tag, complete, approve, reject.
 - [x] 3.4 README for beginners.
+- [x] 3.5 Collector list mode and more sources (show APIs, web-series dataset, Animechan catalogue), OCR for the owner's screenshots, quick review list, "Need perspective" mood.
+- [x] 3.6 Mood suggestions spread over all moods (at most two, "Need perspective" as a fallback), plus `scripts/migrations/retag-auto-moods.ts`, which re-sorted quotes approved with the old suggestions and left hand-tagged ones alone.
+- [x] 3.7 "A note from Rahul" on the home page and the end card, and the "Made with ♥" credit in the footer.
 
 ## Next (owner)
+
+- [ ] Replace the draft notes in `lib/site.ts` (`makerNotes`) with your own words.
 
 - [ ] Add real quotes through `/dev/add`, then remove the two placeholders with `npx tsx scripts/remove-placeholders.ts`.
 - [ ] Deploy to Vercel and set `TMDB_READ_TOKEN` (and `SITE_URL` once the domain is known).

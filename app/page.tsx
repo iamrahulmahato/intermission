@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MakerNote } from "@/components/maker-note";
 import { MoodCard } from "@/components/mood-card";
 import { MoodMarquee } from "@/components/mood-marquee";
 import { QuoteOfTheDay } from "@/components/quote-of-the-day";
@@ -76,6 +77,7 @@ export default function HomePage() {
       </section>
 
       <QuoteOfTheDay />
+      <MakerNote />
     </>
   );
 }

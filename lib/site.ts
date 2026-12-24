@@ -19,6 +19,25 @@ export const site = {
     notice:
       "This product uses the TMDB API but is not endorsed or certified by TMDB.",
   },
+  maker: {
+    name: "Rahul",
+    instagram: "iamrahulmahato",
+    instagramUrl: "https://www.instagram.com/iamrahulmahato/",
+  },
+  /**
+   * A few words from the maker, one shown per day on the home page and on the
+   * end card. These are a first draft: replace them with your own.
+   */
+  makerNotes: [
+    "You don't have to figure it all out tonight. Getting through today is enough.",
+    "Rest isn't the same as giving up. Even the best stories have quiet scenes.",
+    "Other people's highlight reels skip their hard middle. Yours is allowed to be messy.",
+    "Slow progress is still progress. Nobody's timeline looks the same.",
+    "It's okay to pause the movie for a while. The story will wait for you.",
+    "Be as kind to yourself as you'd be to a friend watching this with you.",
+    "Heavy feelings don't stay the same forever, even when it feels like they will.",
+    "You made it here today. That counts for something.",
+  ],
 } as const;
 
 export const fullTagline = `${site.taglineStart} ${site.taglineEnd}`;
