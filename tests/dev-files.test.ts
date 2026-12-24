@@ -65,12 +65,11 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.restoreAllMocks();
   rmSync(dir, { recursive: true, force: true });
 });
 
 describe("owner tools: quotes file", () => {
-  it("appends a typed quote as verified, with an id that has no quote words", async () => {
+  it("adds a verified quote with a text-free id", async () => {
     const { addQuote } = await loadModule();
     const id = await addQuote(input);
     const quotes = readData("quotes.json") as { id: string; verified: boolean }[];
@@ -82,10 +81,10 @@ describe("owner tools: quotes file", () => {
 
   it("refuses a quote that is already on the site", async () => {
     const { addQuote } = await loadModule();
-    await expect(addQuote({ ...input, text: "Made-up test line" })).rejects.toThrow(/already on the site/);
+    await expect(addQuote({ ...input, text: makeQuote().text })).rejects.toThrow(/already on the site/);
   });
 
-  it("refuses to write into a broken file and never echoes quote text", async () => {
+  it("refuses a broken file without echoing text", async () => {
     writeData("quotes.json", [{ ...makeQuote({ id: "broken", text: "Secret made-up text" }), moods: [] }]);
     const { addQuote } = await loadModule();
     const error = await addQuote(input).catch((e: unknown) => e as Error);
@@ -94,7 +93,7 @@ describe("owner tools: quotes file", () => {
     expect((error as Error).message).not.toContain("Secret made-up text");
   });
 
-  it("approves a candidate: moves it into quotes with its source, unverified unless checked", async () => {
+  it("moves an approved candidate into quotes", async () => {
     const { approveCandidate } = await loadModule();
     const id = await approveCandidate(candidate.id, { ...input, text: candidate.text }, false, candidate.source);
     const quotes = readData("quotes.json") as { id: string; verified: boolean; source?: unknown }[];

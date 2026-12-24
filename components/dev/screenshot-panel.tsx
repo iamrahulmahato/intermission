@@ -2,10 +2,9 @@
 
 import Image from "next/image";
 import { useMemo, useState, useSyncExternalStore } from "react";
+import type { ScreenshotGroup } from "@/lib/dev/screenshots";
 import { createStorageStore } from "@/lib/storage/store";
 import { inputClass, labelClass } from "./draft";
-
-export type ScreenshotGroup = { title: string; files: string[] };
 
 const doneStore = createStorageStore<readonly string[]>({
   area: "local",
@@ -16,7 +15,6 @@ const doneStore = createStorageStore<readonly string[]>({
 
 type Props = { groups: ScreenshotGroup[]; onUseTitle: (title: string) => void };
 
-/** Your own screenshots, one at a time, so you can type the quote you see. */
 export function ScreenshotPanel({ groups, onUseTitle }: Props) {
   const done = useSyncExternalStore(doneStore.subscribe, doneStore.getSnapshot, doneStore.getServerSnapshot);
   const doneSet = useMemo(() => new Set(done), [done]);

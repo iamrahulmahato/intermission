@@ -1,7 +1,6 @@
 import { titleSlug } from "./ids";
 import type { Quote, QuoteType, TmdbRef } from "./schema";
 
-/** One movie, series, or anime, with every quote that belongs to it. */
 export type TitleRef = {
   slug: string;
   title: string;
@@ -16,10 +15,7 @@ export function titleSlugFor(quote: Pick<Quote, "title" | "year">): string {
   return titleSlug(quote.title, quote.year);
 }
 
-/**
- * Groups quotes by title and year. Ids found on any quote of a title are
- * shared, so media is fetched once per title rather than once per quote.
- */
+/** A TMDB or AniList id on any quote of a title applies to the whole title. */
 export function groupTitles(quotes: readonly Quote[]): TitleRef[] {
   const bySlug = new Map<string, TitleRef>();
 

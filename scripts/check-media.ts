@@ -1,8 +1,4 @@
-/**
- * Smoke test for the media APIs. Prints counts and ids only.
- *
- *   npx tsx scripts/check-media.ts
- */
+// API smoke test, prints counts and ids only: npx tsx scripts/check-media.ts
 import { existsSync } from "node:fs";
 import { fetchAniListById, pickAniListMatch, searchAniList } from "../lib/media/anilist";
 import { fetchTmdbTitle, pickTmdbMatch, searchTmdb } from "../lib/media/tmdb";

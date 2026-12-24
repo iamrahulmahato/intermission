@@ -1,9 +1,3 @@
-/**
- * Validates data/quotes.json with the Zod schema. Runs before every build.
- * On failure it names each entry and problem, but never prints quote text.
- *
- *   npm run validate
- */
 import { readFile } from "node:fs/promises";
 import { DATA_FILES } from "../lib/data-files";
 import { QuotesFileError, parseQuotesFile } from "../lib/quotes/parse";

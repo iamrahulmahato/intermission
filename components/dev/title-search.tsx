@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { searchTitlesAction } from "@/app/dev/actions";
 import type { TmdbSearchResult } from "@/lib/media/tmdb";
 import { tmdbSrc } from "@/lib/media/tmdb-urls";
@@ -12,8 +12,9 @@ type Props = {
   onPick: (result: TmdbSearchResult) => void;
 };
 
-/** Searches movies and TV on TMDB (anime series are TV entries there). */
+/** Anime series are TV entries on TMDB. */
 export function TitleSearch({ initialQuery = "", onPick }: Props) {
+  const inputId = useId();
   const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<TmdbSearchResult[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -43,11 +44,11 @@ export function TitleSearch({ initialQuery = "", onPick }: Props) {
           search();
         }}
       >
-        <label className="sr-only" htmlFor="title-search">
+        <label className="sr-only" htmlFor={inputId}>
           Search TMDB
         </label>
         <input
-          id="title-search"
+          id={inputId}
           className={inputClass}
           value={query}
           onChange={(event) => setQuery(event.target.value)}

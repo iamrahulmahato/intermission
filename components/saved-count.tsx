@@ -2,7 +2,6 @@
 
 import { useFavorites } from "@/lib/storage/favorites";
 
-/** A small count next to "Saved". Renders nothing until something is saved. */
 export function SavedCount() {
   const { ids } = useFavorites();
   if (ids.length === 0) return null;

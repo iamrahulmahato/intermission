@@ -15,7 +15,7 @@ import { allQuotes, allTitles, getTitleForQuote } from "./index";
 import type { Quote, QuoteSource, QuoteType } from "./schema";
 import type { TitleRef } from "./titles";
 
-/** Everything a page needs to show one quote. Serializable, so it can go to client components. */
+/** Sent to client components, so it must stay serializable. */
 export type QuoteView = {
   id: string;
   text: string;
@@ -45,12 +45,12 @@ export type TitleView = TitleRef & {
   infoLink: { href: string; label: string } | null;
 };
 
+/** Keeps `slug` and `quoteIds` out of getTitleMedia's cache key. */
 function mediaRef(title: TitleRef) {
   const { title: name, year, type, tmdb, anilistId } = title;
   return { title: name, year, type, tmdb, anilistId };
 }
 
-/** Fetches media once per title (cached for a day), however many quotes share it. */
 async function mediaForTitles(titles: readonly TitleRef[]): Promise<Map<string, TitleMedia>> {
   const unique = [...new Map(titles.map((title) => [title.slug, title])).values()];
   const entries = await Promise.all(
@@ -59,7 +59,7 @@ async function mediaForTitles(titles: readonly TitleRef[]): Promise<Map<string, 
   return new Map(entries);
 }
 
-export function toQuoteView(quote: Quote, title: TitleRef, media: TitleMedia | null): QuoteView {
+function toQuoteView(quote: Quote, title: TitleRef, media: TitleMedia | null): QuoteView {
   return {
     id: quote.id,
     text: quote.text,

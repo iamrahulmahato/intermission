@@ -32,7 +32,7 @@ export type CollectOptions = {
   force: boolean;
 };
 
-export type CollectStatus = "saved" | "skipped" | "rate-limited" | "not-found" | "empty" | "failed";
+type CollectStatus = "saved" | "skipped" | "rate-limited" | "not-found" | "empty" | "failed";
 
 export type CollectOutcome = {
   title: string;
@@ -50,12 +50,7 @@ function markFetched(key: string, title: string, source: string, saved: number) 
   });
 }
 
-/**
- * Fetches candidates for one title and appends them to data/candidates.json.
- * Network calls happen first, without the lock; the merge into the file
- * happens under the shared data lock, so approvals in /dev/review are never
- * overwritten. Reports counts only.
- */
+/** Network calls run outside the lock; only the merge takes it, so /dev/review approvals aren't overwritten. */
 export async function collectTitle(options: CollectOptions): Promise<CollectOutcome> {
   const { title } = options;
   const outcome = (status: CollectStatus, message: string, saved = 0, duplicates = 0, otherAnime = 0): CollectOutcome => ({
@@ -88,8 +83,8 @@ export async function collectTitle(options: CollectOptions): Promise<CollectOutc
 
   if (sourceName === "animechan") {
     source = { name: "Animechan", url: null, license: null };
-    if (rateWindow(snapshot.animechanRequests, animechanHourlyLimit(), new Date()).remaining === 0) {
-      const { nextFreeAt } = rateWindow(snapshot.animechanRequests, animechanHourlyLimit(), new Date());
+    const { remaining, nextFreeAt } = rateWindow(snapshot.animechanRequests, animechanHourlyLimit(), new Date());
+    if (remaining === 0) {
       return outcome("rate-limited", `Animechan's hourly limit is used up; next slot at ${nextFreeAt.toLocaleTimeString()}`);
     }
     // With Animechan's catalogue on disk, ask for its exact name, and skip anime it doesn't have.
@@ -105,7 +100,6 @@ export async function collectTitle(options: CollectOptions): Promise<CollectOutc
       animechanName = entry.name;
       known.push(entry.name, entry.altName ?? "");
     }
-    // The names this anime goes by, so lines from other anime can be told apart.
     const names = new Set(known.filter(Boolean).map(normalizeForCompare));
 
     for (let page = 1; page <= options.pages; page++) {
@@ -142,7 +136,7 @@ export async function collectTitle(options: CollectOptions): Promise<CollectOutc
     let pageTitle = options.page;
     if (!pageTitle) {
       const search = await findWikiquotePage(title, {}, {
-        year: options.year ?? anilist?.year ?? null,
+        year,
         type,
         alternates: type === "anime" ? (anilist?.titles ?? []) : [],
         ...(options.allowExactPage === undefined ? {} : { allowExact: options.allowExactPage }),
@@ -182,12 +176,10 @@ type SaveInput = {
   anilistId: number | null;
   source: QuoteSource;
   finds: readonly RawFind[];
-  screenshot?: string;
 };
 
 type SaveResult = { ok: true; saved: number; duplicates: number } | { ok: false; error: string };
 
-/** Merges finds into data/candidates.json under the shared lock, skipping anything already known. */
 export function saveFinds(input: SaveInput): Promise<SaveResult> {
   return withFileLock(async (): Promise<SaveResult> => {
     const quotesRaw = await readJsonArray(DATA_FILES.quotes, "data/quotes.json");
@@ -209,7 +201,6 @@ export function saveFinds(input: SaveInput): Promise<SaveResult> {
       source: input.source,
       known,
       now: new Date(),
-      ...(input.screenshot ? { screenshot: input.screenshot } : {}),
     });
 
     await writeJsonFile(DATA_FILES.candidates, [...existing, ...candidates]);
@@ -219,7 +210,6 @@ export function saveFinds(input: SaveInput): Promise<SaveResult> {
   });
 }
 
-/** Fetches a whole-show source (Lucifer, Stranger Things, the web-series dataset…) and saves each title. */
 export async function collectShowSource(source: ShowSource, force: boolean): Promise<CollectOutcome[]> {
   const doneKey = `show:${source.key}`;
   const state = await readState();

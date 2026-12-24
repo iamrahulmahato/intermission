@@ -1,24 +1,18 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useId, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 import { copyText, quoteCitation, quoteUrl } from "@/lib/clipboard";
 import type { QuoteView } from "@/lib/quotes/views";
 import { useFavorites } from "@/lib/storage/favorites";
 import { CheckIcon, CopyIcon, DownloadIcon, HeartIcon, LinkIcon, ShareIcon } from "./icons";
+import { secondaryButton } from "./styles";
 
 const press = { scale: 0.93 };
 const spring = { type: "spring", stiffness: 500, damping: 18 } as const;
 
-export const secondaryButton =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-bone/20 bg-ink/60 px-4 text-sm font-medium text-bone backdrop-blur-sm transition-colors hover:border-bone/45 hover:bg-ink/80";
-
-function Pressable({ children, className, ...props }: React.ComponentProps<typeof motion.button>) {
-  return (
-    <motion.button type="button" whileTap={press} transition={spring} className={className} {...props}>
-      {children}
-    </motion.button>
-  );
+function Pressable(props: ComponentProps<typeof motion.button>) {
+  return <motion.button type="button" whileTap={press} transition={spring} {...props} />;
 }
 
 export function SaveButton({ quote }: { quote: QuoteView }) {
@@ -87,7 +81,7 @@ async function downloadShareImage(id: string, format: "post" | "story", filename
 
 const noop = () => () => {};
 
-/** True when the browser has a native share sheet. False during server rendering. */
+/** False on the server, so hydration matches. */
 function useCanShare(): boolean {
   return useSyncExternalStore(
     noop,
@@ -130,7 +124,7 @@ export function ShareButton({ quote }: { quote: QuoteView }) {
     }
   };
 
-  const item =
+  const itemClass =
     "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-bone hover:bg-bone/10 disabled:opacity-60";
 
   return (
@@ -148,7 +142,7 @@ export function ShareButton({ quote }: { quote: QuoteView }) {
         {canShare ? (
           <button
             type="button"
-            className={item}
+            className={itemClass}
             onClick={async () => {
               if (!(await share())) await copyLink();
             }}
@@ -157,15 +151,15 @@ export function ShareButton({ quote }: { quote: QuoteView }) {
             Share…
           </button>
         ) : null}
-        <button type="button" className={item} onClick={copyLink}>
+        <button type="button" className={itemClass} onClick={copyLink}>
           <LinkIcon className="size-5 text-amber" />
           Copy link
         </button>
-        <button type="button" className={item} disabled={busy !== null} onClick={() => download("post")}>
+        <button type="button" className={itemClass} disabled={busy !== null} onClick={() => download("post")}>
           <DownloadIcon className="size-5 text-amber" />
           {busy === "post" ? "Making the image…" : "Download image · post (4:5)"}
         </button>
-        <button type="button" className={item} disabled={busy !== null} onClick={() => download("story")}>
+        <button type="button" className={itemClass} disabled={busy !== null} onClick={() => download("story")}>
           <DownloadIcon className="size-5 text-amber" />
           {busy === "story" ? "Making the image…" : "Download image · story (9:16)"}
         </button>

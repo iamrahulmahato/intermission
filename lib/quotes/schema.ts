@@ -51,7 +51,6 @@ const quoteFields = {
   source: SourceSchema.optional(),
 };
 
-/** Rules that involve more than one field. */
 function checkCrossFieldRules(
   quote: {
     type: QuoteType;

@@ -1,4 +1,3 @@
-/** The soft gradient shown when there is no image, or while one loads. */
 export function accentGradient(accent: string): string {
   return [
     `radial-gradient(120% 80% at 72% 18%, ${accent}59 0%, transparent 62%)`,

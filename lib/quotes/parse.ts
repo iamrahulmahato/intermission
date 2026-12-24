@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { QuoteSchema, type Quote } from "./schema";
 
-export type QuoteProblem = {
+type QuoteProblem = {
   /** 1-based position in the file, or 0 for problems with the whole file. */
   entry: number;
   id: string | null;
@@ -114,7 +114,6 @@ export function formatProblems(problems: QuoteProblem[], fileLabel: string): str
   return `${fileLabel} has ${count}:\n${lines.join("\n")}`;
 }
 
-/** Parses the whole file or throws a QuotesFileError that lists every problem. */
 export function parseQuotesFile(raw: unknown, fileLabel = "data/quotes.json"): Quote[] {
   const { quotes, problems } = findQuoteProblems(raw);
   if (problems.length > 0) throw new QuotesFileError(problems, fileLabel);

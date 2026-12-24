@@ -9,10 +9,8 @@ export type StorageStore<T> = {
 };
 
 /**
- * A tiny external store over localStorage or sessionStorage, for use with
- * useSyncExternalStore. Hydration starts from `fallback` (the server
- * snapshot), then switches to the stored value with no effect needed.
- * If storage is unavailable (private mode, quota), it keeps working in memory.
+ * For useSyncExternalStore: starts from `fallback` (the server snapshot), then reads storage.
+ * Falls back to memory when storage is unavailable (private mode, quota).
  */
 export function createStorageStore<T>(options: {
   area: "local" | "session";

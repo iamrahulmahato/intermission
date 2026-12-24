@@ -1,7 +1,3 @@
-/**
- * What a quote page looks like for the moment before its data arrives:
- * letterbox bars, a dim gradient, and quiet placeholders. Nothing animates.
- */
 export function StageFallback({ label = "Loading a quote" }: { label?: string }) {
   return (
     <div className="relative" role="status" aria-label={label}>

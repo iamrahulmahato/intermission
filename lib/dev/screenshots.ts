@@ -16,7 +16,6 @@ export function contentTypeFor(name: string): string | null {
   return IMAGE_TYPES[extname(name).toLowerCase()] ?? null;
 }
 
-/** Image file names in the screenshot folder, or an empty list if it doesn't exist. */
 export async function listScreenshotFiles(): Promise<string[]> {
   try {
     const entries = await readdir(getScreenshotsDir(), { withFileTypes: true });
@@ -30,7 +29,7 @@ export async function listScreenshotFiles(): Promise<string[]> {
 }
 
 /** "Before_Sunrise (12).png" and "(3)The.Big.Door.Prize.png" become readable title guesses. */
-export function titleFromFileName(name: string): string {
+function titleFromFileName(name: string): string {
   return name
     .replace(/\.[a-z0-9]+$/i, "")
     .replace(/\(\d+\)/g, "")

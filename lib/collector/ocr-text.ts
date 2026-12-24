@@ -35,11 +35,7 @@ export function cleanOcrLine(text: string): string {
     .trim();
 }
 
-/**
- * Turns the lines found in one screenshot into a single quote candidate, or null.
- * Subtitles sit in the lower part of the frame, so those lines win when present;
- * otherwise the screenshot is treated as a text card and read top to bottom.
- */
+/** Subtitles sit low in the frame, so those lines win; otherwise the screenshot is read as a text card, top to bottom. */
 export function pickQuoteText(lines: readonly OcrLine[], imageHeight: number): OcrPick | null {
   const good = lines
     .map((line) => ({ ...line, text: cleanOcrLine(line.text) }))

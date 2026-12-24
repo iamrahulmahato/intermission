@@ -1,7 +1,4 @@
-/**
- * Pop (a popcorn bucket) and Fizz (a soda cup) on a couch, lit by a screen
- * just out of frame. They blink, munch, and sip. Decorative only.
- */
+/** Pop (a popcorn bucket) and Fizz (a soda cup) on a couch. Decorative only. */
 export function PopAndFizz({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 360 220" className={className} aria-hidden="true" focusable="false">

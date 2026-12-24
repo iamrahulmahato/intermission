@@ -2,7 +2,6 @@ import type { MoodSlug } from "@/lib/moods";
 import type { TmdbRef } from "@/lib/quotes/schema";
 import type { QuoteType } from "@/lib/quotes/types";
 
-/** The editable state behind the /dev/add and /dev/review forms. */
 export type QuoteDraft = {
   text: string;
   character: string;
@@ -33,7 +32,7 @@ export const EMPTY_DRAFT: QuoteDraft = {
   backdropPath: null,
 };
 
-/** Shape the server action expects. Validation happens on the server with Zod. */
+/** Validation happens on the server (Zod). */
 export function draftToInput(draft: QuoteDraft) {
   return {
     text: draft.text.trim(),

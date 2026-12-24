@@ -15,7 +15,7 @@ data = {
 `;
 
 describe("web series dataset", () => {
-  it("reads the Python dict literal, including None and trailing commas", () => {
+  it("parses the Python dict format", () => {
     const parsed = parseWebSeriesDataset(dataset);
     expect(parsed?.dark).toEqual([
       { quote: "A made-up line, with a comma.", author: "Test Person" },
@@ -23,7 +23,7 @@ describe("web series dataset", () => {
     ]);
   });
 
-  it("returns null for something that isn't the dataset", () => {
+  it("returns null for other input", () => {
     expect(parseWebSeriesDataset("no dict here")).toBeNull();
     expect(parseWebSeriesDataset("data = { broken")).toBeNull();
   });
@@ -38,7 +38,7 @@ describe("web series dataset", () => {
 });
 
 describe("single-show quote APIs", () => {
-  it("map { quote, author } items to finds and drop empty ones", async () => {
+  it("maps items to finds and drops empty ones", async () => {
     const source = SHOW_SOURCES.find((s) => s.key === "stranger-things-quotes")!;
     const fetch: FetchLike = vi.fn(async () =>
       jsonResponse([
@@ -50,7 +50,7 @@ describe("single-show quote APIs", () => {
     expect(result.ok && result.data[0]?.finds).toEqual([{ text: "A made-up line", character: "Test Kid" }]);
   });
 
-  it("report a failure instead of throwing", async () => {
+  it("reports HTTP failures without throwing", async () => {
     const source = SHOW_SOURCES.find((s) => s.key === "lucifer-quotes")!;
     const fetch: FetchLike = vi.fn(async () => new Response("down", { status: 503 }));
     await expect(source.fetch({ fetch })).resolves.toEqual({ ok: false, reason: "http", status: 503 });

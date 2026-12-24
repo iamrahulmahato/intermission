@@ -1,4 +1,4 @@
-/** Plain constants shared by server and client code. Kept free of Zod so it stays out of the browser bundle. */
+/** No Zod here, so client components can import it without bundling Zod. */
 export const QUOTE_TYPES = ["movie", "series", "anime"] as const;
 export type QuoteType = (typeof QUOTE_TYPES)[number];
 

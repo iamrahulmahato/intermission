@@ -94,11 +94,7 @@ async function resolveAniList(ref: MediaRef) {
   return { media: { id, banner, cover, color }, transient: false };
 }
 
-/**
- * Media for one title, fetched once and cached for a day. When an API fails,
- * the partial result is cached for minutes instead, so it retries soon.
- * Never throws: pages always get something to render.
- */
+/** Cached for days, or for minutes after a transient API failure so it retries soon. Never throws. */
 export async function getTitleMedia(ref: MediaRef): Promise<TitleMedia> {
   "use cache";
 

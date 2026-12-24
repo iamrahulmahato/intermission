@@ -6,18 +6,16 @@ import { useFavorites } from "@/lib/storage/favorites";
 import { HelpLink } from "./help-link";
 import { HeartIcon } from "./icons";
 import { PopAndFizz } from "./pop-and-fizz";
-import { secondaryButton } from "./quote-actions";
+import { secondaryButton } from "./styles";
 
 type Props = {
   moodLabel: string;
-  /** Today's few words from the maker. */
-  note: string;
+  makerNote: string;
   onBack: () => void;
   onRestart: () => void;
 };
 
-/** Shown after the last quote of a mood: no dead end, a few gentle ways forward. */
-export function EndCard({ moodLabel, note, onBack, onRestart }: Props) {
+export function EndCard({ moodLabel, makerNote, onBack, onRestart }: Props) {
   const { ids } = useFavorites();
 
   return (
@@ -35,7 +33,7 @@ export function EndCard({ moodLabel, note, onBack, onRestart }: Props) {
 
       <figure className="mx-auto mt-6 max-w-md rounded-2xl border border-line bg-ink/60 px-5 py-4 text-left">
         <blockquote>
-          <p className="text-bone">{note}</p>
+          <p className="text-bone">{makerNote}</p>
         </blockquote>
         <figcaption className="mt-2 flex items-center gap-1.5 text-sm text-bone-dim">
           <HeartIcon filled className="size-3.5 text-ember" />

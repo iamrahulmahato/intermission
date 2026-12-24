@@ -15,7 +15,7 @@ export function titleSlug(title: string, year: number): string {
   return `${base}-${year}`;
 }
 
-/** 32-bit FNV-1a. Small, fast, and stable across runtimes. */
+/** 32-bit FNV-1a: same result on server and client. */
 export function fnv1a(input: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < input.length; i++) {
@@ -39,10 +39,7 @@ export function textFingerprint(text: string): string {
   return fnv1a(normalizeForCompare(text)).toString(36).padStart(7, "0");
 }
 
-/**
- * Builds an id from the title, year, character and a short hash of the text.
- * The id never contains words from the quote itself.
- */
+/** Uses a hash of the text, never its words, so ids and URLs don't reveal the quote. */
 export function makeQuoteId(
   parts: { title: string; year: number; character: string; text: string },
   taken: ReadonlySet<string>,

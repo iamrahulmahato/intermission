@@ -1,6 +1,6 @@
 import { getQuote } from "@/lib/quotes";
 import { getQuoteView } from "@/lib/quotes/views";
-import { CARD_SIZES, renderQuoteCard } from "@/lib/share/card";
+import { CARD_SIZES, IMAGE_CACHE_CONTROL, renderQuoteCard } from "@/lib/share/card";
 import { getStillDataUrl } from "@/lib/share/still-data";
 import { site } from "@/lib/site";
 
@@ -9,7 +9,7 @@ export const size = CARD_SIZES.og;
 export const contentType = "image/png";
 
 // Link previews are fetched by crawlers; let the CDN keep them instead of rendering each time.
-const CACHE = { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" };
+const CACHE = { "Cache-Control": IMAGE_CACHE_CONTROL };
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

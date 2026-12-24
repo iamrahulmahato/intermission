@@ -3,17 +3,19 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { TYPE_LABELS } from "@/lib/quotes/schema";
+import { TYPE_LABELS } from "@/lib/quotes/types";
 import type { QuoteView } from "@/lib/quotes/views";
-import { site } from "@/lib/site";
+import { fullTagline, site } from "@/lib/site";
 
-export type CardFormat = "og" | "post" | "story";
+type CardFormat = "og" | "post" | "story";
 
 export const CARD_SIZES: Record<CardFormat, { width: number; height: number }> = {
   og: { width: 1200, height: 630 },
   post: { width: 1080, height: 1350 },
   story: { width: 1080, height: 1920 },
 };
+
+export const IMAGE_CACHE_CONTROL = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
 
 const fontsDir = join(process.cwd(), "assets/fonts");
 const [display, body, bodyExt, bodyBold] = await Promise.all([
@@ -80,7 +82,7 @@ function Card({ quote, still, format }: Props) {
   const text = hideText
     ? quote
       ? "This one has a spoiler. Open the link to read it."
-      : `${site.taglineStart} ${site.taglineEnd}`
+      : fullTagline
     : quote.text;
   const size = quoteFontSize(text, format);
 
@@ -200,7 +202,7 @@ function Card({ quote, still, format }: Props) {
             color: BONE_DIM,
           }}
         >
-          {site.taglineStart} {site.taglineEnd}
+          {fullTagline}
         </div>
       ) : null}
     </div>

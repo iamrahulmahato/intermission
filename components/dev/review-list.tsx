@@ -55,7 +55,7 @@ type CardProps = {
   draft: QuoteDraft;
   onChange: (patch: Partial<QuoteDraft>) => void;
   onDone: (result: Done) => void;
-  /** Joins this screenshot line with the next one of the same title. Returns an error message or null. */
+  /** Resolves to an error message, or null on success. */
   onJoinNext?: () => Promise<string | null>;
 };
 
@@ -220,7 +220,7 @@ function ReviewCard({ candidate, draft, onChange, onDone, onJoinNext }: CardProp
   );
 }
 
-const PAGE = 15;
+const PAGE_SIZE = 15;
 type View = "all" | "ready" | "look" | "screens";
 
 export function ReviewList({ initial }: { initial: Candidate[] }) {
@@ -231,7 +231,7 @@ export function ReviewList({ initial }: { initial: Candidate[] }) {
   const [view, setView] = useState<View>("all");
   const [layout, setLayout] = useState<"cards" | "list">("cards");
   const [titleFilter, setTitleFilter] = useState("");
-  const [shown, setShown] = useState(PAGE);
+  const [shown, setShown] = useState(PAGE_SIZE);
   const [log, setLog] = useState<{ approved: string[]; rejected: number; failed: number }>({ approved: [], rejected: 0, failed: 0 });
   const [bulkBusy, startBulk] = useTransition();
 
@@ -251,7 +251,7 @@ export function ReviewList({ initial }: { initial: Candidate[] }) {
     for (const c of candidates) counts.set(c.title, (counts.get(c.title) ?? 0) + 1);
     return [...counts].sort((a, b) => a[0].localeCompare(b[0], "en"));
   }, [candidates]);
-  const step = layout === "list" ? 100 : PAGE;
+  const step = layout === "list" ? 100 : PAGE_SIZE;
 
   /** The next screenshot line of the same title, for joining a line split across frames. */
   const nextScreenshotOf = (candidate: Candidate): Candidate | undefined => {
@@ -337,7 +337,7 @@ export function ReviewList({ initial }: { initial: Candidate[] }) {
             value={titleFilter}
             onChange={(e) => {
               setTitleFilter(e.target.value);
-              setShown(PAGE);
+              setShown(PAGE_SIZE);
             }}
           >
             <option value="">All titles ({titleCounts.length})</option>
@@ -350,7 +350,7 @@ export function ReviewList({ initial }: { initial: Candidate[] }) {
         </label>
         <label className="flex items-center gap-2 text-sm text-bone-dim">
           Show
-          <select className={`${inputClass} w-auto py-1.5`} value={view} onChange={(e) => { setView(e.target.value as View); setShown(PAGE); }}>
+          <select className={`${inputClass} w-auto py-1.5`} value={view} onChange={(e) => { setView(e.target.value as View); setShown(PAGE_SIZE); }}>
             <option value="all">All</option>
             <option value="ready">Ready</option>
             <option value="look">Needs a look</option>

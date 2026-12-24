@@ -10,7 +10,6 @@ type Props = {
   idPrefix: string;
 };
 
-/** Type, translation, the quote itself, character, moods, context and spoiler. */
 export function QuoteFields({ draft, onChange, idPrefix }: Props) {
   const toggleMood = (slug: MoodSlug) =>
     onChange({ moods: draft.moods.includes(slug) ? draft.moods.filter((m) => m !== slug) : [...draft.moods, slug] });

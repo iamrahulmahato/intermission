@@ -1,6 +1,6 @@
 export type FetchLike = (input: string | URL, init?: RequestInit) => Promise<Response>;
 
-export type FailureReason =
+type FailureReason =
   | "missing-token"
   | "not-found"
   | "rate-limited"
@@ -28,10 +28,7 @@ function isAbort(error: unknown): boolean {
   );
 }
 
-/**
- * Fetches JSON and never throws. Every failure becomes a value the caller can
- * branch on, so an API problem can't break a page.
- */
+/** Never throws: every failure comes back as a value, so an API problem can't break a page. */
 export async function requestJson(
   url: string | URL,
   init: RequestInit,

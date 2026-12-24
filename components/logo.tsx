@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 
-/** The bone-colored pill: 幕間 in ember, the name in the display face. */
 export function Logo() {
   return (
     <Link

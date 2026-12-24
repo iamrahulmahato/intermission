@@ -11,12 +11,9 @@ type Props = {
   tagline: string | null;
   infoLink: { href: string; label: string } | null;
   accent: string;
-  headingLevel?: "h2" | "h3";
 };
 
-/** "Watch it when you're ready", styled as a cinema ticket stub. */
-export function WatchCard({ title, year, type, poster, tagline, infoLink, accent, headingLevel = "h2" }: Props) {
-  const Heading = headingLevel;
+export function WatchCard({ title, year, type, poster, tagline, infoLink, accent }: Props) {
   return (
     <section className="ticket relative mx-auto flex w-full max-w-xl overflow-hidden rounded-2xl bg-bone text-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.8)]">
       <div className="flex min-w-0 flex-1 gap-4 p-4">
@@ -41,7 +38,7 @@ export function WatchCard({ title, year, type, poster, tagline, infoLink, accent
           )}
         </div>
         <div className="min-w-0">
-          <Heading className="slate text-[0.65rem] text-ink/70">Watch it when you&apos;re ready</Heading>
+          <h2 className="slate text-[0.65rem] text-ink/70">Watch it when you&apos;re ready</h2>
           <p className="mt-1 font-display text-lg leading-tight">{title}</p>
           <p className="text-sm text-ink/75">
             {year} · {TYPE_LABELS[type]}

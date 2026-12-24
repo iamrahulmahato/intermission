@@ -1,17 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
 import type { QuoteView } from "@/lib/quotes/views";
 import { NextIcon } from "./icons";
 import { CopyButton, SaveButton, ShareButton } from "./quote-actions";
 import { QuoteFigure } from "./quote-figure";
 import { StillImage } from "./still-image";
 
-type Props = { quote: QuoteView; showDevBadge?: boolean; extraAction?: ReactNode };
+type Props = { quote: QuoteView; showDevBadge?: boolean };
 
-/** A quote in a list: a wide still on top, the subtitle below, and the usual actions. */
-export function QuoteCard({ quote, showDevBadge = false, extraAction }: Props) {
+export function QuoteCard({ quote, showDevBadge = false }: Props) {
   return (
     <article className="overflow-hidden rounded-[1.75rem] border border-line bg-ink-2">
       <div className="relative aspect-[21/9]">
@@ -38,7 +36,6 @@ export function QuoteCard({ quote, showDevBadge = false, extraAction }: Props) {
           <SaveButton quote={quote} />
           <ShareButton quote={quote} />
           <CopyButton quote={quote} />
-          {extraAction}
         </div>
       </div>
     </article>

@@ -2,10 +2,7 @@ import { z } from "zod";
 import { MOOD_SLUGS } from "@/lib/moods";
 import { QUOTE_TYPES, SourceSchema, TmdbRefSchema } from "@/lib/quotes/schema";
 
-/**
- * A quote the collector found but nobody has reviewed yet. Same shape as a
- * quote, except some fields may still be unknown (year, type, character).
- */
+/** An unreviewed quote; year, type, character and moods may still be empty. */
 export const CandidateSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   text: z.string().trim().min(1),
@@ -31,7 +28,7 @@ export const CandidateSchema = z.strictObject({
 
 export type Candidate = z.infer<typeof CandidateSchema>;
 
-/** Keeps valid candidates and counts the ones that aren't, without ever printing their text. */
+/** Returns a count of invalid entries, never their text. */
 export function parseCandidates(raw: unknown[]): { candidates: Candidate[]; invalid: number } {
   const candidates: Candidate[] = [];
   let invalid = 0;

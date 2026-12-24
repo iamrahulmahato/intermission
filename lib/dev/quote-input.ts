@@ -30,11 +30,9 @@ export const ApproveInputSchema = z.strictObject({
   source: SourceSchema.nullable(),
 });
 
-export type ApproveInput = z.infer<typeof ApproveInputSchema>;
-
 export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
 
-/** Readable messages for the form. Zod never echoes input values, so no text leaks into logs. */
+/** Zod messages never include input values, so quote text can't leak into logs. */
 export function describeIssues(error: z.ZodError): string {
   return error.issues
     .slice(0, 6)

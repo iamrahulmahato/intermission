@@ -17,7 +17,6 @@ type Props = {
 
 const moodBySlug = new Map(MOODS.map((mood) => [mood.slug, mood]));
 
-/** A dense list for going through many candidates fast: tick rows, then approve or reject them together. */
 export function QuickReview({ items, draftFor, reasonsFor, onMoods, onApproved, onRejected }: Props) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState<string | null>(null);
@@ -112,7 +111,7 @@ export function QuickReview({ items, draftFor, reasonsFor, onMoods, onApproved, 
           const draft = draftFor(candidate);
           const reasons = reasonsFor(candidate);
           const isSelected = selected.has(candidate.id);
-          const unused = MOODS.filter((mood) => !draft.moods.includes(mood.slug));
+          const unpickedMoods = MOODS.filter((mood) => !draft.moods.includes(mood.slug));
           return (
             <li
               key={candidate.id}
@@ -154,7 +153,7 @@ export function QuickReview({ items, draftFor, reasonsFor, onMoods, onApproved, 
                     onChange={(event) => onMoods(candidate, [...draft.moods, event.target.value as MoodSlug])}
                   >
                     <option value="">+ mood</option>
-                    {unused.map((mood) => (
+                    {unpickedMoods.map((mood) => (
                       <option key={mood.slug} value={mood.slug}>
                         {mood.label}
                       </option>

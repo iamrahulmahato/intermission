@@ -4,7 +4,7 @@ import type { Candidate } from "./candidate-schema";
 
 export type RawFind = { text: string; character: string; screenshot?: string };
 
-export type BuildInput = {
+type BuildInput = {
   finds: readonly RawFind[];
   title: string;
   year: number | null;
@@ -14,13 +14,10 @@ export type BuildInput = {
   /** Fingerprints already in quotes.json, candidates.json, or rejected before. */
   known: ReadonlySet<string>;
   now: Date;
-  /** File name of the owner's screenshot the text was read from, if any. */
-  screenshot?: string;
 };
 
-export type BuildResult = { candidates: Candidate[]; duplicates: number };
+type BuildResult = { candidates: Candidate[]; duplicates: number };
 
-/** Turns raw finds into candidates, skipping anything already known or repeated in the batch. */
 export function buildCandidates(input: BuildInput): BuildResult {
   const seen = new Set(input.known);
   const candidates: Candidate[] = [];
@@ -53,7 +50,7 @@ export function buildCandidates(input: BuildInput): BuildResult {
       verified: false,
       source: input.source,
       collectedAt: input.now.toISOString(),
-      ...((find.screenshot ?? input.screenshot) ? { screenshot: find.screenshot ?? input.screenshot } : {}),
+      ...(find.screenshot ? { screenshot: find.screenshot } : {}),
     });
   }
 

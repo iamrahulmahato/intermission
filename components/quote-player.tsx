@@ -8,6 +8,7 @@ import type { QuoteView } from "@/lib/quotes/views";
 import {
   canGoPrevious,
   changeFilter,
+  countByType,
   currentId,
   goNext,
   goPrevious,
@@ -20,13 +21,14 @@ import { EndCard } from "./end-card";
 import { HelpLink } from "./help-link";
 import { NextIcon, PrevIcon } from "./icons";
 import { Letterbox } from "./letterbox";
-import { CopyButton, SaveButton, ShareButton, secondaryButton } from "./quote-actions";
+import { CopyButton, SaveButton, ShareButton } from "./quote-actions";
 import { QuoteFigure } from "./quote-figure";
 import { StillImage } from "./still-image";
+import { easeSoft, secondaryButton, stageScrim } from "./styles";
 import { TypeFilterControl } from "./type-filter";
 import { WatchCard } from "./watch-card";
 
-export type PlayerMood = {
+type PlayerMood = {
   slug: MoodSlug;
   label: string;
   line: string;
@@ -39,15 +41,9 @@ type Props = {
   mood: PlayerMood;
   quotes: QuoteView[];
   openingId: string | null;
-  /** Today's few words from the maker, shown on the end card. */
-  note: string;
+  makerNote: string;
   showDevBadges: boolean;
 };
-
-const ease = [0.22, 1, 0.36, 1] as const;
-
-const SCRIM =
-  "linear-gradient(180deg, rgb(13 12 11 / 0.7) 0%, rgb(13 12 11 / 0.15) 20%, rgb(13 12 11 / 0.1) 34%, rgb(13 12 11 / 0.78) 54%, rgb(13 12 11 / 0.93) 70%, rgb(13 12 11 / 0.97) 100%)";
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
   return (
@@ -56,16 +52,7 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
   );
 }
 
-function countByType(quotes: readonly QuoteView[]): Record<TypeFilter, number> {
-  return {
-    all: quotes.length,
-    movie: quotes.filter((quote) => quote.type === "movie").length,
-    series: quotes.filter((quote) => quote.type === "series").length,
-    anime: quotes.filter((quote) => quote.type === "anime").length,
-  };
-}
-
-export function QuotePlayer({ mood, quotes, openingId, note, showDevBadges }: Props) {
+export function QuotePlayer({ mood, quotes, openingId, makerNote, showDevBadges }: Props) {
   const [state, update] = usePlayerState(mood.slug, openingId);
   const { toggle } = useFavorites();
 
@@ -132,7 +119,7 @@ export function QuotePlayer({ mood, quotes, openingId, note, showDevBadges }: Pr
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.9, ease }}
+              transition={{ duration: 0.9, ease: easeSoft }}
             >
               <StillImage
                 still={current.still}
@@ -146,7 +133,7 @@ export function QuotePlayer({ mood, quotes, openingId, note, showDevBadges }: Pr
             </motion.div>
           ) : null}
         </AnimatePresence>
-        <div aria-hidden="true" className="absolute inset-0" style={{ background: SCRIM }} />
+        <div aria-hidden="true" className="absolute inset-0" style={{ background: stageScrim }} />
       </div>
       <Letterbox cue={current?.id ?? "end"} />
 
@@ -174,7 +161,7 @@ export function QuotePlayer({ mood, quotes, openingId, note, showDevBadges }: Pr
         {quotes.length === 0 ? (
           <EmptyMood label={mood.label} />
         ) : state.ended || !current ? (
-          <EndCard moodLabel={mood.label} note={note} onBack={previous} onRestart={startOver} />
+          <EndCard moodLabel={mood.label} makerNote={makerNote} onBack={previous} onRestart={startOver} />
         ) : (
           <>
             <div aria-live="polite">
@@ -188,7 +175,7 @@ export function QuotePlayer({ mood, quotes, openingId, note, showDevBadges }: Pr
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.45, ease }}
+                  transition={{ duration: 0.45, ease: easeSoft }}
                   className="cursor-grab active:cursor-grabbing"
                 >
                   <QuoteFigure quote={current} showDevBadge={showDevBadges} />

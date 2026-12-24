@@ -15,8 +15,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   images: {
-    // TMDB serves its own fixed sizes, so we map widths to them instead of
-    // using Vercel's image optimizer. See lib/media/image-loader.ts.
+    // TMDB serves fixed sizes, so widths map to those instead of the image optimizer.
     loader: "custom",
     loaderFile: "./lib/media/image-loader.ts",
   },
@@ -28,14 +27,12 @@ const nextConfig: NextConfig = {
   },
   // Personal reference folders never ship with the server code.
   outputFileTracingExcludes: {
-    "/*": ["./some-personal-quote-collection/**/*", "./inspire/**/*"],
     "/**": ["./some-personal-quote-collection/**/*", "./inspire/**/*"],
   },
   turbopack: {
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
       },
     },
   },

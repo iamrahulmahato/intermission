@@ -3,11 +3,16 @@ import type { QuoteType } from "@/lib/quotes/types";
 export type TypeFilter = "all" | QuoteType;
 export const TYPE_FILTERS: readonly TypeFilter[] = ["all", "movie", "series", "anime"];
 
-/**
- * Playback state for one mood, kept in sessionStorage.
- * `seen` covers every quote shown in this session, across filters, so no quote
- * repeats until the whole pool has been shown.
- */
+export function countByType(items: readonly { type: QuoteType }[]): Record<TypeFilter, number> {
+  return {
+    all: items.length,
+    movie: items.filter((item) => item.type === "movie").length,
+    series: items.filter((item) => item.type === "series").length,
+    anime: items.filter((item) => item.type === "anime").length,
+  };
+}
+
+/** `seen` spans all filters, so no quote repeats until the whole pool has been shown. */
 export type PlayerState = {
   history: string[];
   index: number;
@@ -16,7 +21,7 @@ export type PlayerState = {
   filter: TypeFilter;
 };
 
-export type Random = () => number;
+type Random = () => number;
 
 export function initialPlayerState(openingId: string | null): PlayerState {
   return {
@@ -33,7 +38,6 @@ export function currentId(state: PlayerState): string | null {
   return state.history[state.index] ?? null;
 }
 
-/** Picks a random item that hasn't been seen yet, or null when every item has. */
 export function pickUnseen(
   poolIds: readonly string[],
   seen: ReadonlySet<string>,
@@ -104,9 +108,4 @@ export function restart(state: PlayerState, poolIds: readonly string[], random: 
   const next = pickUnseen(poolIds, exclude, random);
   if (!next) return { ...state, history: [], index: 0, seen: [], ended: false };
   return { ...state, history: [next], index: 0, seen: [next], ended: false };
-}
-
-export function remainingCount(state: PlayerState, poolIds: readonly string[]): number {
-  const seen = new Set(state.seen);
-  return poolIds.filter((id) => !seen.has(id)).length;
 }

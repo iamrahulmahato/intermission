@@ -14,10 +14,11 @@ function parsePlayerState(raw: unknown): PlayerState | null {
   if (!isStringArray(value.history) || !isStringArray(value.seen)) return null;
   if (typeof value.index !== "number" || typeof value.ended !== "boolean") return null;
   if (!TYPE_FILTERS.includes(value.filter as TypeFilter)) return null;
-  const index = Math.max(0, Math.min(value.history.length - 1, Math.trunc(value.index)));
+  const history = value.history.slice(-200);
+  const dropped = value.history.length - history.length;
   return {
-    history: value.history.slice(-200),
-    index: Math.min(index, Math.max(0, value.history.length - 1)),
+    history,
+    index: Math.max(0, Math.min(history.length - 1, Math.trunc(value.index) - dropped)),
     seen: value.seen.slice(-500),
     ended: value.ended,
     filter: value.filter as TypeFilter,
@@ -41,10 +42,7 @@ function storeFor(mood: string, openingId: string | null): StorageStore<PlayerSt
   return store;
 }
 
-/**
- * Playback state for one mood, kept in sessionStorage so quotes don't repeat
- * within a visit. The server snapshot is the opening quote, so hydration matches.
- */
+/** The server snapshot is the opening quote, so hydration matches. */
 export function usePlayerState(mood: string, openingId: string | null) {
   const store = storeFor(mood, openingId);
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);

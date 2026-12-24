@@ -1,11 +1,6 @@
-/**
- * Everything that names or describes the site lives here.
- * To go back to the working name, set `name` to "Second Act".
- */
 export const site = {
   name: "Intermission",
   nameJa: "幕間",
-  workingName: "Second Act",
   taglineStart: "Every story has a hard middle.",
   taglineEnd: "Yours isn't over.",
   description:
@@ -24,10 +19,7 @@ export const site = {
     instagram: "iamrahulmahato",
     instagramUrl: "https://www.instagram.com/iamrahulmahato/",
   },
-  /**
-   * A few words from the maker, one shown per day on the home page and on the
-   * end card. These are a first draft: replace them with your own.
-   */
+  // Draft notes: replace them with your own words.
   makerNotes: [
     "You don't have to figure it all out tonight. Getting through today is enough.",
     "Rest isn't the same as giving up. Even the best stories have quiet scenes.",
@@ -42,10 +34,6 @@ export const site = {
 
 export const fullTagline = `${site.taglineStart} ${site.taglineEnd}`;
 
-/**
- * The absolute base URL, used for share links and Open Graph images.
- * Order: SITE_URL, then Vercel's production domain, then the preview URL.
- */
 export function getSiteUrl(): URL {
   const explicit = process.env.SITE_URL?.trim();
   if (explicit) return new URL(explicit);

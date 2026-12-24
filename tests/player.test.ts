@@ -6,7 +6,6 @@ import {
   goPrevious,
   initialPlayerState,
   pickUnseen,
-  remainingCount,
   restart,
 } from "@/lib/select/player";
 import { seededRandom } from "./helpers";
@@ -24,7 +23,6 @@ describe("no-repeat shuffle", () => {
         shown.push(currentId(state));
       }
       expect(new Set(shown).size).toBe(pool.length);
-      expect(remainingCount(state, pool)).toBe(0);
 
       state = goNext(state, pool, random);
       expect(state.ended).toBe(true);
@@ -32,12 +30,12 @@ describe("no-repeat shuffle", () => {
     }
   });
 
-  it("returns null from pickUnseen when everything was seen", () => {
+  it("picks only unseen quotes", () => {
     expect(pickUnseen(["a", "b"], new Set(["a", "b"]), Math.random)).toBeNull();
     expect(pickUnseen(["a", "b"], new Set(["a"]), () => 0.99)).toBe("b");
   });
 
-  it("goes back through history and forward again without picking new quotes", () => {
+  it("replays history back and forward", () => {
     const random = seededRandom(7);
     let state = initialPlayerState("q1");
     state = goNext(state, pool, random);
@@ -68,7 +66,7 @@ describe("no-repeat shuffle", () => {
     expect(currentId(state)).toBe(last);
   });
 
-  it("keeps the current quote when it fits the new filter, otherwise moves on", () => {
+  it("keeps the current quote if it fits the filter", () => {
     const random = seededRandom(11);
     const state = initialPlayerState("q1");
     expect(currentId(changeFilter(state, "anime", ["q1", "q2"], random))).toBe("q1");
@@ -86,7 +84,7 @@ describe("no-repeat shuffle", () => {
     expect(filtered.ended).toBe(true);
   });
 
-  it("starts over with a fresh pool and avoids repeating the last quote", () => {
+  it("restarts without repeating the last quote", () => {
     for (let seed = 1; seed <= 20; seed++) {
       const random = seededRandom(seed);
       let state = initialPlayerState("q1");

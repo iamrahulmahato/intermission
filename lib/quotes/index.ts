@@ -5,10 +5,7 @@ import { parseQuotesFile } from "./parse";
 import type { Quote } from "./schema";
 import { groupTitles, titleSlugFor, type TitleRef } from "./titles";
 
-/**
- * Parsed once when the module loads. An invalid file throws a QuotesFileError,
- * which fails the build with a message naming each entry and problem.
- */
+// Parsed at module load, so an invalid file fails the build.
 export const allQuotes: readonly Quote[] = parseQuotesFile(rawQuotes);
 
 export const allTitles: readonly TitleRef[] = groupTitles(allQuotes);

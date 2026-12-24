@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PopAndFizz } from "@/components/pop-and-fizz";
-import { secondaryButton } from "@/components/quote-actions";
+import { secondaryButton } from "@/components/styles";
 
 export default function NotFound() {
   return (

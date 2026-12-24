@@ -8,8 +8,7 @@ import { normalizeForCompare } from "@/lib/quotes/ids";
 import { ANIMECHAN_BASE, animechanHourlyLimit, userAgent } from "./sources";
 import { rateWindow, updateState } from "./state";
 
-/** Animechan's list of anime (names and quote counts only, no quotes). */
-export type CatalogueEntry = { id: number; name: string; altName: string | null; quoteCount: number };
+type CatalogueEntry = { id: number; name: string; altName: string | null; quoteCount: number };
 
 const CATALOGUE_PATH = join(DATA_FILES.dir, "animechan-catalogue.json");
 
@@ -25,7 +24,7 @@ const PageSchema = z.object({
   meta: z.object({ totalPages: z.number() }),
 });
 
-export async function fetchCataloguePage(page: number): Promise<ApiResult<{ entries: CatalogueEntry[]; totalPages: number }>> {
+async function fetchCataloguePage(page: number): Promise<ApiResult<{ entries: CatalogueEntry[]; totalPages: number }>> {
   const key = process.env.ANIMECHAN_API_KEY?.trim();
   const headers: Record<string, string> = { accept: "application/json", "user-agent": userAgent() };
   if (key) headers.Authorization = `Bearer ${key}`;
@@ -50,10 +49,6 @@ export async function readCatalogue(): Promise<CatalogueEntry[] | null> {
   }
 }
 
-export function writeCatalogue(entries: CatalogueEntry[]): Promise<void> {
-  return writeJsonFile(CATALOGUE_PATH, entries);
-}
-
 type DownloadResult =
   | { status: "saved"; entries: CatalogueEntry[] }
   | { status: "blocked"; until: Date }
@@ -76,14 +71,10 @@ export async function downloadCatalogue(): Promise<DownloadResult> {
     entries.push(...result.data.entries);
     total = result.data.totalPages;
   }
-  await writeCatalogue(entries);
+  await writeJsonFile(CATALOGUE_PATH, entries);
   return { status: "saved", entries };
 }
 
-/**
- * The catalogue entry for a title, matching its name or alternative name
- * against every name we know (the list title, a "query", AniList's titles).
- */
 export function findInCatalogue(catalogue: readonly CatalogueEntry[], names: readonly string[]): CatalogueEntry | null {
   const wanted = new Set(names.map(normalizeForCompare).filter(Boolean));
   return (

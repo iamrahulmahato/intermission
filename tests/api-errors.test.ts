@@ -16,7 +16,7 @@ function fetchThrowing(error: unknown): FetchLike {
   });
 }
 
-describe("TMDB errors never throw", () => {
+describe("TMDB client", () => {
   it("skips the request when there is no token", async () => {
     const fetch = fetchReturning(jsonResponse({}));
     await expect(fetchTmdbTitle(ref, undefined, { fetch })).resolves.toEqual({ ok: false, reason: "missing-token" });
@@ -84,7 +84,7 @@ describe("TMDB errors never throw", () => {
     expect(result.data.posterPath).toBe("/poster.jpg");
   });
 
-  it("sends the token as a Bearer header and asks for textless images", async () => {
+  it("sends the auth header and image filter", async () => {
     const fetch = fetchReturning(jsonResponse({ id: 1, title: "Test Movie" }));
     await fetchTmdbTitle({ id: 7, mediaType: "tv" }, "secret-token", { fetch });
     const [url, init] = vi.mocked(fetch).mock.calls[0]!;
@@ -110,7 +110,7 @@ describe("TMDB errors never throw", () => {
 
   it("only accepts exact title matches within a year", () => {
     const result = (title: string, year: number | null): TmdbSearchResult => ({
-      id: Math.round(Math.random() * 1000),
+      id: 1,
       mediaType: "movie",
       title,
       originalTitle: title,
@@ -128,8 +128,8 @@ describe("TMDB errors never throw", () => {
   });
 });
 
-describe("AniList errors never throw", () => {
-  it("reports rate limits, server errors and network problems", async () => {
+describe("AniList client", () => {
+  it("reports rate limits, HTTP and network errors", async () => {
     await expect(
       fetchAniListById(1, { fetch: fetchReturning(new Response("{}", { status: 429, headers: { "retry-after": "30" } })) }),
     ).resolves.toEqual({ ok: false, reason: "rate-limited", status: 429, retryAfterSeconds: 30 });
@@ -144,7 +144,7 @@ describe("AniList errors never throw", () => {
     });
   });
 
-  it("treats a missing Media as not found and garbage as a bad response", async () => {
+  it("handles missing and malformed media", async () => {
     await expect(fetchAniListById(1, { fetch: fetchReturning(jsonResponse({ data: { Media: null } })) })).resolves.toEqual({
       ok: false,
       reason: "not-found",

@@ -1,7 +1,4 @@
-/**
- * JSON.parse error messages can include a snippet of the file. For the quote
- * files that snippet could be quote text, so we only report line and column.
- */
+/** JSON.parse messages can include file text (possibly a quote), so report only line and column. */
 export class JsonSyntaxError extends Error {
   constructor(fileLabel: string, line: number | null, column: number | null) {
     const where = line ? ` at line ${line}, column ${column ?? 1}` : "";

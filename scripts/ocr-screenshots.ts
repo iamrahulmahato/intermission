@@ -1,15 +1,4 @@
-/**
- * Reads the text in your quote screenshots with OCR (Tesseract, runs locally)
- * and saves it as candidates in data/candidates.json, linked to the screenshot
- * it came from. Nothing is uploaded. It prints titles and counts only.
- *
- *   npm run ocr                 # every screenshot not read yet
- *   npm run ocr -- --force      # read everything again
- *   npm run ocr -- --limit 20   # try it on a few first
- *
- * Review at /dev/review: each candidate shows its screenshot next to the text,
- * so you can fix what OCR misread and add the character.
- */
+// npm run ocr -- [--limit 20] [--force]
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -33,9 +22,8 @@ const MIN_CONFIDENCE = 75;
 type Variant = "white" | "plain";
 
 /**
- * Two ways to prepare a frame. "white" keeps only bright pixels, which isolates
- * white or yellow subtitles from the picture behind them; "plain" is a cleaned-up
- * greyscale copy for screenshots of dark text on a light background.
+ * "white" keeps only bright pixels, which lifts white or yellow subtitles off the picture;
+ * "plain" is a greyscale copy with stretched contrast, for dark text on a light background.
  */
 async function prepare(path: string, variant: Variant) {
   const meta = await sharp(path).metadata();
@@ -78,7 +66,6 @@ type TitleInfo = {
   translation: "sub" | null;
 };
 
-/** Looks the title up on TMDB (and AniList for anime) once per group of screenshots. */
 async function resolveTitle(guess: string): Promise<TitleInfo> {
   const fallback: TitleInfo = { title: guess, year: null, type: null, anilistId: null, translation: null };
   const token = process.env.TMDB_READ_TOKEN?.trim() || undefined;
@@ -141,7 +128,7 @@ async function main() {
     scheduler.addWorker(await createWorker("eng", OEM.LSTM_ONLY, { cachePath, logger: () => {}, errorHandler: () => {} }));
   }
 
-  let read = 0;
+  let readCount = 0;
   let withText = 0;
   let saved = 0;
   try {
@@ -150,7 +137,7 @@ async function main() {
       const picks = await Promise.all(
         groupFiles.map(async (file) => ({ file, pick: await readScreenshot(scheduler, join(getScreenshotsDir(), file)).catch(() => null) })),
       );
-      read += groupFiles.length;
+      readCount += groupFiles.length;
 
       const finds: RawFind[] = picks.flatMap(({ file, pick }) => (pick ? [{ text: pick.text, character: "", screenshot: file }] : []));
       withText += finds.length;
@@ -188,7 +175,7 @@ async function main() {
     await scheduler.terminate();
   }
 
-  console.log(`\nRead ${read} screenshots: ${withText} had readable text, ${saved} new candidates saved.`);
+  console.log(`\nRead ${readCount} screenshots: ${withText} had readable text, ${saved} new candidates saved.`);
   console.log("Review them at http://localhost:3000/dev/review (each one shows its screenshot).");
 }
 

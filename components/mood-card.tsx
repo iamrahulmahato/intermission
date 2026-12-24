@@ -4,11 +4,6 @@ import type { Mood } from "@/lib/moods";
 
 type Props = { mood: Mood; number: string; wide?: boolean };
 
-/**
- * A mood as a numbered slate card. Hover lifts it onto a hard shadow in the
- * mood's color; pressing squishes it with an overshooting ease. A `wide` card
- * fills the last row and lays its text out side by side.
- */
 export function MoodCard({ mood, number, wide = false }: Props) {
   return (
     <Link

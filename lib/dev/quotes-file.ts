@@ -33,7 +33,6 @@ function findDuplicate(raw: readonly unknown[], text: string): string | null {
   return null;
 }
 
-/** Builds, validates and appends a quote. Returns the new id. */
 async function appendQuote(input: QuoteInput, verified: boolean, source: QuoteSource | null): Promise<string> {
   const raw = await readQuotesFile();
   const duplicate = findDuplicate(raw, input.text);
@@ -82,11 +81,7 @@ export function approveCandidate(
   });
 }
 
-/**
- * Joins a screenshot candidate with the next one (a line split across two
- * subtitle frames). The first keeps the combined text the owner sees; the
- * second is removed without being remembered as rejected.
- */
+/** For a line split across two subtitle frames. The second candidate is dropped, not marked rejected. */
 export function joinCandidates(firstId: string, secondId: string, text: string): Promise<void> {
   return withFileLock(async () => {
     const raw = await readJsonArray(DATA_FILES.candidates, "data/candidates.json");

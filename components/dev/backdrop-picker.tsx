@@ -14,7 +14,6 @@ type Props = {
 
 type LoadState = { key: string; options: BackdropOption[]; error: string | null };
 
-/** Lets the owner pin one TMDB still to the quote, or leave it on automatic. */
 export function BackdropPicker({ tmdb, value, onChange }: Props) {
   const key = `${tmdb.mediaType}-${tmdb.id}`;
   const [loaded, setLoaded] = useState<LoadState | null>(null);

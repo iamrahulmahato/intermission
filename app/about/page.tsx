@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { site } from "@/lib/site";
+import { fullTagline, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
@@ -21,7 +21,7 @@ export default function AboutPage() {
 
       <div className="mt-6 space-y-4 text-lg leading-relaxed text-bone-dim">
         <p>
-          {site.taglineStart} {site.taglineEnd} When a day goes badly, a line from a film or a show you love
+          {fullTagline} When a day goes badly, a line from a film or a show you love
           can say what you can&apos;t. This site is a quiet place to find one.
         </p>
         <p>

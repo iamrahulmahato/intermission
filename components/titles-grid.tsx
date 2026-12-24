@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { TYPE_LABELS } from "@/lib/quotes/types";
 import type { TitleView } from "@/lib/quotes/views";
-import type { TypeFilter } from "@/lib/select/player";
+import { countByType, type TypeFilter } from "@/lib/select/player";
 import { TypeFilterControl } from "./type-filter";
 
 function PosterCard({ title, index }: { title: TitleView; index: number }) {
@@ -50,15 +50,7 @@ function PosterCard({ title, index }: { title: TitleView; index: number }) {
 
 export function TitlesGrid({ titles }: { titles: TitleView[] }) {
   const [filter, setFilter] = useState<TypeFilter>("all");
-  const counts = useMemo(
-    () => ({
-      all: titles.length,
-      movie: titles.filter((t) => t.type === "movie").length,
-      series: titles.filter((t) => t.type === "series").length,
-      anime: titles.filter((t) => t.type === "anime").length,
-    }),
-    [titles],
-  );
+  const counts = useMemo(() => countByType(titles), [titles]);
   const shown = filter === "all" ? titles : titles.filter((title) => title.type === filter);
 
   return (

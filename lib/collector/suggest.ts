@@ -1,11 +1,6 @@
 import { MOODS, type MoodSlug } from "@/lib/moods";
 
-/**
- * Hint words and phrases for each mood. They only pre-fill the review form;
- * the owner still decides. Phrases ("give up") are stronger signals than
- * single words and count double. Words that appear in almost every line
- * ("life", "better", "great") are left out on purpose.
- */
+/** Pre-fill hints for the review form; the owner decides. Phrases count double. */
 const MOOD_HINTS: Record<MoodSlug, readonly string[]> = {
   heartbreak: [
     "love", "loved", "loving", "loves", "lover", "heart", "hearts", "heartbreak", "breakup", "apart", "kiss", "romance",
@@ -92,13 +87,12 @@ function scores(text: string): Scored[] {
     .sort((a, b) => b.score - a.score || a.order - b.order);
 }
 
-/** A line about big questions is only tagged "perspective" when this clearly. */
+/** Minimum "perspective" score to add it next to another mood. */
 const CLEAR_PERSPECTIVE = 3;
 
 /**
- * Up to `max` moods for a line, strongest first. "Need perspective" is a
- * fallback: it's used when no other mood matches, or added when the line is
- * clearly reflective. A second mood must be at least half as strong as the first.
+ * "perspective" is the fallback, or an extra mood when the line is clearly reflective.
+ * A second mood needs at least half the top score.
  */
 export function suggestMoods(text: string, max = 2): MoodSlug[] {
   const all = scores(text);
@@ -116,15 +110,11 @@ export function suggestMoods(text: string, max = 2): MoodSlug[] {
   return picks;
 }
 
-/**
- * How clearly a line fits its best mood. One common word is a weak signal (1);
- * a phrase or two different words is a fair guess (2 or more).
- */
+/** Top mood score: 1 is one common word (a weak guess), 2 or more is a fair guess. */
 export function moodStrength(text: string): number {
   return scores(text)[0]?.score ?? 0;
 }
 
-/** The dark hint words found in the text, so the reviewer knows why it was flagged. */
 export function darkWords(text: string): string[] {
   const haystack = normalize(text);
   return DARK_HINTS.filter((word) => haystack.includes(` ${word} `));

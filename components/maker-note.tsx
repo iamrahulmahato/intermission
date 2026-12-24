@@ -10,7 +10,6 @@ async function getTodaysNote() {
   return makerNoteFor(new Date());
 }
 
-/** A few words from the person who made the site, changing once a day. */
 export async function MakerNote() {
   const note = await getTodaysNote();
   return (

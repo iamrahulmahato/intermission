@@ -16,7 +16,6 @@ function Row() {
   );
 }
 
-/** A slow strip of every mood, in Japanese and English. Decorative, pauses on hover. */
 export function MoodMarquee() {
   return (
     <div aria-hidden="true" className="relative overflow-hidden border-y border-line bg-ink-2 py-3">

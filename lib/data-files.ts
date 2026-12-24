@@ -2,7 +2,6 @@ import { isAbsolute, join } from "node:path";
 
 const dir = join(process.cwd(), "data");
 
-/** Files the owner's tools read and write. Only scripts and dev tools use these. */
 export const DATA_FILES = {
   dir,
   quotes: join(dir, "quotes.json"),

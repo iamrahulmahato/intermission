@@ -1,12 +1,4 @@
-/**
- * Downloads the web fonts once, so builds never depend on Google Fonts.
- *
- * - Latin subsets (woff2) of Dela Gothic One, Zen Kaku Gothic New and DotGothic16.
- * - A tiny Japanese subset with only the characters this site's UI uses,
- *   found by scanning app/, components/ and lib/. Re-run after adding Japanese text:
- *
- *   npx tsx scripts/fetch-fonts.ts
- */
+// Re-run after adding Japanese UI text: npx tsx scripts/fetch-fonts.ts
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 

@@ -7,11 +7,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const lockPath = () => join(DATA_FILES.dir, ".write.lock");
 const STALE_MS = 60_000;
 
-/**
- * A lock file shared by every process that writes the data files: the dev
- * server (/dev/add, /dev/review) and the collector. Without it, approving in
- * the browser while the collector runs could lose one side's changes.
- */
+/** Cross-process lock: the dev server and the collector both write these files. */
 async function acquireLock(timeoutMs = 45_000): Promise<() => Promise<void>> {
   const path = lockPath();
   const started = Date.now();
@@ -38,18 +34,15 @@ async function acquireLock(timeoutMs = 45_000): Promise<() => Promise<void>> {
 
 let queue: Promise<unknown> = Promise.resolve();
 
-/** Runs a read-modify-write of the data files while holding the shared lock. */
 export function withFileLock<T>(task: () => Promise<T>): Promise<T> {
-  const run = queue
-    .catch(() => undefined)
-    .then(async () => {
-      const release = await acquireLock();
-      try {
-        return await task();
-      } finally {
-        await release();
-      }
-    });
+  const run = queue.then(async () => {
+    const release = await acquireLock();
+    try {
+      return await task();
+    } finally {
+      await release();
+    }
+  });
   queue = run.catch(() => undefined);
   return run;
 }
@@ -75,9 +68,8 @@ export async function readJsonArray(path: string, label: string): Promise<unknow
 const RETRYABLE = new Set(["EPERM", "EACCES", "EBUSY"]);
 
 /**
- * Writes to a temp file first, then renames it over the original. On Windows
- * the rename can fail for a moment while an editor, indexer or antivirus has
- * the file open, so it retries, and as a last resort writes in place.
+ * Writes a temp file, then renames it over the original. On Windows the rename can fail
+ * briefly while another program holds the file, so it retries, then writes in place.
  */
 export async function writeJsonFile(path: string, value: unknown): Promise<void> {
   const body = `${JSON.stringify(value, null, 2)}\n`;

@@ -7,17 +7,14 @@ import { getMood } from "@/lib/moods";
 import type { QuoteView } from "@/lib/quotes/views";
 import { ShuffleIcon } from "./icons";
 import { Letterbox } from "./letterbox";
-import { CopyButton, SaveButton, ShareButton, secondaryButton } from "./quote-actions";
+import { CopyButton, SaveButton, ShareButton } from "./quote-actions";
 import { QuoteFigure } from "./quote-figure";
 import { StillImage } from "./still-image";
+import { easeSoft, secondaryButton, stageScrim } from "./styles";
 import { WatchCard } from "./watch-card";
-
-const SCRIM =
-  "linear-gradient(180deg, rgb(13 12 11 / 0.7) 0%, rgb(13 12 11 / 0.15) 20%, rgb(13 12 11 / 0.1) 34%, rgb(13 12 11 / 0.78) 54%, rgb(13 12 11 / 0.93) 70%, rgb(13 12 11 / 0.97) 100%)";
 
 type Props = { quote: QuoteView; ids: readonly string[]; showDevBadge: boolean };
 
-/** One quote on its own page: the shareable permalink view. */
 export function SingleQuote({ quote, ids, showDevBadge }: Props) {
   const router = useRouter();
   const surprise = () => {
@@ -39,7 +36,7 @@ export function SingleQuote({ quote, ids, showDevBadge }: Props) {
           kenBurns
           seed={quote.id}
         />
-        <div aria-hidden="true" className="absolute inset-0" style={{ background: SCRIM }} />
+        <div aria-hidden="true" className="absolute inset-0" style={{ background: stageScrim }} />
       </div>
       <Letterbox cue={quote.id} />
 
@@ -72,7 +69,7 @@ export function SingleQuote({ quote, ids, showDevBadge }: Props) {
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.5, ease: easeSoft }}
         >
           <QuoteFigure quote={quote} showDevBadge={showDevBadge} showContext />
         </motion.div>

@@ -15,7 +15,6 @@ function stripTemplates(input: string): string {
   return output;
 }
 
-/** Turns a line of wikitext into plain text. */
 export function cleanWikitext(input: string): string {
   let text = input
     .replace(/<!--[\s\S]*?-->/g, "")
@@ -54,15 +53,13 @@ function inlineSpeaker(raw: string): { speaker: string; rest: string } | null {
   return { speaker: cleanWikitext(match[1]), rest: match[2] };
 }
 
-export type ParseOptions = { minLength?: number; maxLength?: number };
-
-/**
- * Pulls single-speaker quotes from a Wikiquote page: top-level bullets under a
- * character's heading. Dialogue, taglines, cast lists and notes are skipped.
- */
-/** Sections whose dialogue blocks are still worth reading (unlike taglines or cast lists). */
+/** SKIPPED_SECTIONS without "Dialogue", so one-speaker blocks under a Dialogue heading still count. */
 const NEVER_QUOTES =
   /^(taglines?|cast|voice cast|crew|credits|external links?|see also|about|quotes? about|references|notes|sources|trivia|misattributed|disputed|unsourced|production|reception|soundtrack)\b/i;
+
+const MIN_LENGTH = 12;
+// Long speeches are kept; the owner trims them in /dev/review.
+const MAX_LENGTH = 1200;
 
 type Pending = { character: string; parts: string[]; section: string };
 type BlockLine = { speaker: string; text: string };
@@ -87,16 +84,8 @@ function spokenText(parts: readonly string[]): string {
     .trim();
 }
 
-/**
- * Pulls single-speaker quotes from a Wikiquote page:
- * - top-level bullets under a character's heading (or with the speaker inline), and
- * - dialogue blocks (between "----" lines) in which only one character speaks.
- * Exchanges between several characters, taglines, cast lists and notes are skipped.
- */
-export function parseWikiquotePage(wikitext: string, options: ParseOptions = {}): WikiQuote[] {
-  const minLength = options.minLength ?? 12;
-  // Long speeches are kept: the owner can trim them to the exact part they want in /dev/review.
-  const maxLength = options.maxLength ?? 1200;
+/** Bullets under a character heading (or with an inline speaker), plus "----" dialogue blocks where only one character speaks. */
+export function parseWikiquotePage(wikitext: string): WikiQuote[] {
   const headings: { level: number; text: string }[] = [];
   const quotes: WikiQuote[] = [];
   let pending: Pending | null = null;
@@ -104,7 +93,7 @@ export function parseWikiquotePage(wikitext: string, options: ParseOptions = {})
 
   const sectionName = () => headings[headings.length - 1]?.text ?? "";
   const keep = (character: string, text: string, section: string) => {
-    if (character && text.length >= minLength && text.length <= maxLength) quotes.push({ character, text, section });
+    if (character && text.length >= MIN_LENGTH && text.length <= MAX_LENGTH) quotes.push({ character, text, section });
   };
 
   const flushPending = () => {

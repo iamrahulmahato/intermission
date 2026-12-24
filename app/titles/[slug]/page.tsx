@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { QuoteCard } from "@/components/quote-card";
 import { StillImage } from "@/components/still-image";
 import { allTitles, getQuotesForTitle, getTitle } from "@/lib/quotes";
-import { TYPE_LABELS } from "@/lib/quotes/schema";
+import { TYPE_LABELS } from "@/lib/quotes/types";
 import { getQuoteViews, getTitleViews } from "@/lib/quotes/views";
 
 export function generateStaticParams() {
@@ -29,7 +29,6 @@ async function TitleStage({ params }: { params: PageProps<"/titles/[slug]">["par
   const ref = getTitle(slug);
   if (!ref) notFound();
   const [[title], quotes] = await Promise.all([getTitleViews([ref]), getQuoteViews(getQuotesForTitle(slug))]);
-  if (!title) notFound();
   const dev = process.env.NODE_ENV === "development";
 
   return (

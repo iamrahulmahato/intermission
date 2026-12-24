@@ -4,14 +4,14 @@ import { pickForDay, utcDayKey } from "@/lib/select/daily";
 const items = Array.from({ length: 9 }, (_, i) => ({ id: `quote-${i}` }));
 
 describe("quote of the day", () => {
-  it("is the same all day long in UTC, wherever the server runs", () => {
+  it("stays the same for a whole UTC day", () => {
     const morning = new Date("2026-03-10T00:00:01Z");
     const night = new Date("2026-03-10T23:59:59Z");
     expect(pickForDay(items, morning)).toEqual(pickForDay(items, night));
     expect(utcDayKey(new Date("2026-03-10T23:59:59-05:00"))).toBe("2026-03-11");
   });
 
-  it("does not depend on the order of the file", () => {
+  it("ignores input order", () => {
     const date = new Date("2026-08-01T12:00:00Z");
     expect(pickForDay([...items].reverse(), date)).toEqual(pickForDay(items, date));
   });
@@ -24,7 +24,7 @@ describe("quote of the day", () => {
     expect(new Set(picks).size).toBe(items.length);
   });
 
-  it("never repeats on back-to-back days when there is a choice", () => {
+  it("never repeats on consecutive days", () => {
     const start = Date.UTC(2026, 0, 1);
     for (let n = 2; n <= 12; n++) {
       const pool = items.slice(0, n);

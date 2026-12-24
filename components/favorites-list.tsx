@@ -9,7 +9,6 @@ import { QuoteCard } from "./quote-card";
 
 const noop = () => () => {};
 
-/** False while the server-rendered HTML is showing, true once React runs in the browser. */
 function useHydrated() {
   return useSyncExternalStore(noop, () => true, () => false);
 }

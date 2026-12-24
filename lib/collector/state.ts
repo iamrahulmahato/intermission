@@ -2,10 +2,7 @@ import { z } from "zod";
 import { DATA_FILES } from "@/lib/data-files";
 import { readJsonFile, withFileLock, writeJsonFile } from "@/lib/dev/json-files";
 
-/**
- * What the collector remembers between runs. It holds titles, timestamps and
- * text fingerprints (hashes), never quote text.
- */
+/** Titles, timestamps and text fingerprints, never quote text. */
 const StateSchema = z.object({
   version: z.literal(1),
   fetched: z
@@ -18,9 +15,9 @@ const StateSchema = z.object({
   animechanRequests: z.array(z.string()).catch([]),
 });
 
-export type CollectorState = z.infer<typeof StateSchema>;
+type CollectorState = z.infer<typeof StateSchema>;
 
-export const EMPTY_STATE: CollectorState = { version: 1, fetched: {}, rejected: [], animechanRequests: [] };
+const EMPTY_STATE: CollectorState = { version: 1, fetched: {}, rejected: [], animechanRequests: [] };
 
 export async function readState(path: string = DATA_FILES.collectorState): Promise<CollectorState> {
   const raw = await readJsonFile(path, "data/collector-state.json", EMPTY_STATE);
@@ -32,7 +29,6 @@ export async function writeState(state: CollectorState, path: string = DATA_FILE
   await writeJsonFile(path, state);
 }
 
-/** Read-modify-write of the state under the shared data lock. */
 export function updateState(change: (state: CollectorState) => void): Promise<CollectorState> {
   return withFileLock(async () => {
     const state = await readState();

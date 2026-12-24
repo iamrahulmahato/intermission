@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { addQuoteAction, findAniListAction } from "@/app/dev/actions";
+import type { ScreenshotGroup } from "@/lib/dev/screenshots";
 import type { TmdbSearchResult } from "@/lib/media/tmdb";
 import { BackdropPicker } from "./backdrop-picker";
 import { EMPTY_DRAFT, draftToInput, inputClass, labelClass, type QuoteDraft } from "./draft";
 import { QuoteFields } from "./quote-fields";
-import { ScreenshotPanel, type ScreenshotGroup } from "./screenshot-panel";
+import { ScreenshotPanel } from "./screenshot-panel";
 import { TitleSearch } from "./title-search";
 
 type Props = { groups: ScreenshotGroup[]; tmdbEnabled: boolean };

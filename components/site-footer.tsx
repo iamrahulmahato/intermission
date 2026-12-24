@@ -48,7 +48,7 @@ export function SiteFooter() {
           </p>
           <p>
             Anime art and colors from{" "}
-            <a href="https://anilist.co" className="underline decoration-line underline-offset-4 hover:text-bone">
+            <a href="https://anilist.co" rel="noreferrer" className="underline decoration-line underline-offset-4 hover:text-bone">
               AniList
             </a>
             . Free, no ads, no tracking. Your saved quotes stay on this device.

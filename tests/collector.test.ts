@@ -49,7 +49,7 @@ const page = `
 `;
 
 describe("wikitext parsing", () => {
-  it("keeps top-level bullets under character headings and strips markup", () => {
+  it("extracts character lines from a page", () => {
     const quotes = parseWikiquotePage(page);
     expect(quotes.map((q) => [q.character, q.text])).toEqual([
       ["Ada Example", "Made-up line number one, long enough to keep."],
@@ -75,7 +75,7 @@ describe("wikitext parsing", () => {
 describe("Wikiquote page matching", () => {
   const results = ["Test Film (novel)", "Test Film (2004 film)", "Test Film", "Test Show (TV series)", "Testing Things", "Test"];
 
-  it("prefers the film page for films and the series page for series", () => {
+  it("picks the page that matches the type", () => {
     expect(pickWikiquotePage(results, "Test Film", { type: "movie", year: 2004 })).toBe("Test Film (2004 film)");
     expect(pickWikiquotePage(results, "Test Show", { type: "series" })).toBe("Test Show (TV series)");
   });
@@ -85,13 +85,16 @@ describe("Wikiquote page matching", () => {
     expect(pickWikiquotePage(results, "test film!", {})).toBe("Test Film");
   });
 
-  it("needs a disambiguated page for one-word film titles or when exact pages are turned off", () => {
+  it("needs a disambiguated page for one-word titles", () => {
     expect(pickWikiquotePage(["Coco", "Coco (2017 film)"], "Coco", { type: "movie", year: 2017 })).toBe("Coco (2017 film)");
     expect(pickWikiquotePage(["Coco"], "Coco", { type: "movie" })).toBeNull();
+  });
+
+  it("skips the exact page when allowExact is false", () => {
     expect(pickWikiquotePage(["Test Novel"], "Test Novel", { type: "movie", allowExact: false })).toBeNull();
   });
 
-  it("never falls back to a page that only starts with the title", () => {
+  it("ignores prefix-only matches", () => {
     expect(pickWikiquotePage(["Coco Example Person", "Testing Things"], "Coco", { type: "movie" })).toBeNull();
     expect(pickWikiquotePage(results, "Tes", {})).toBeNull();
   });
@@ -107,7 +110,7 @@ describe("rate window", () => {
     expect(window.remaining).toBe(8);
   });
 
-  it("says when the next request frees up once the limit is reached", () => {
+  it("reports when the next request frees up", () => {
     const stamps = Array.from({ length: 10 }, (_, i) => new Date(now.getTime() - (50 - i) * 60_000).toISOString());
     const window = rateWindow(stamps, 10, now);
     expect(window.remaining).toBe(0);
@@ -137,7 +140,7 @@ describe("candidate building", () => {
     expect(duplicates).toBe(2);
   });
 
-  it("produces candidates that match the candidate schema", () => {
+  it("builds valid candidates", () => {
     const { candidates } = buildCandidates({ ...base, finds: [{ text: "Made-up line C", character: "Cara" }], known: new Set() });
     expect(candidates).toHaveLength(1);
     expect(CandidateSchema.safeParse(candidates[0]).success).toBe(true);

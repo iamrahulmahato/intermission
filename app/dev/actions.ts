@@ -9,6 +9,7 @@ import {
   QuoteInputSchema,
   describeIssues,
   type ActionResult,
+  type QuoteInput,
 } from "@/lib/dev/quote-input";
 import { addQuote, approveCandidate, joinCandidates, rejectCandidate } from "@/lib/dev/quotes-file";
 import type { TmdbRef } from "@/lib/quotes/schema";
@@ -21,7 +22,13 @@ function failure(error: unknown): { ok: false; error: string } {
   return { ok: false, error: error instanceof Error ? error.message : "Something went wrong." };
 }
 
-export async function searchTitlesAction(query: string): Promise<ActionResult<TmdbSearchResult[]>> {
+function missingTranslation(quote: QuoteInput): { ok: false; error: string } | null {
+  return quote.type === "anime" && quote.translation === null
+    ? { ok: false, error: "Anime quotes need English sub or English dub." }
+    : null;
+}
+
+export async function searchTitlesAction(query: unknown): Promise<ActionResult<TmdbSearchResult[]>> {
   assertDevTools();
   if (typeof query !== "string" || query.trim().length < 2) return { ok: true, data: [] };
   const result = await searchTmdb(query.slice(0, 120), { mediaType: "multi" }, token());
@@ -68,9 +75,8 @@ export async function addQuoteAction(input: unknown): Promise<ActionResult<{ id:
   assertDevTools();
   const parsed = QuoteInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: describeIssues(parsed.error) };
-  if (parsed.data.type === "anime" && parsed.data.translation === null) {
-    return { ok: false, error: "Anime quotes need English sub or English dub." };
-  }
+  const missing = missingTranslation(parsed.data);
+  if (missing) return missing;
   try {
     return { ok: true, data: { id: await addQuote(parsed.data) } };
   } catch (error) {
@@ -83,9 +89,8 @@ export async function approveCandidateAction(input: unknown): Promise<ActionResu
   const parsed = ApproveInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: describeIssues(parsed.error) };
   const { candidateId, quote, wordingChecked, source } = parsed.data;
-  if (quote.type === "anime" && quote.translation === null) {
-    return { ok: false, error: "Anime quotes need English sub or English dub." };
-  }
+  const missing = missingTranslation(quote);
+  if (missing) return missing;
   try {
     return { ok: true, data: { id: await approveCandidate(candidateId, quote, wordingChecked, source) } };
   } catch (error) {

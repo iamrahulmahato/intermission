@@ -30,7 +30,7 @@ describe("image fallback chain", () => {
     expect(still).toEqual({ source: "tmdb", path: "/pinned.jpg", src: tmdbSrc("/pinned.jpg", "backdrop") });
   });
 
-  it("then a TMDB backdrop from the top five, stable per quote", () => {
+  it("else picks a stable backdrop from the top five", () => {
     const still = chooseStill(quote, fullMedia);
     expect(still.source).toBe("tmdb");
     if (still.source !== "tmdb") return;
@@ -48,7 +48,7 @@ describe("image fallback chain", () => {
     expect(paths.size).toBeGreaterThan(1);
   });
 
-  it("then the AniList banner, then the AniList cover", () => {
+  it("falls back to the AniList banner, then cover", () => {
     const noTmdb: TitleMedia = { ...fullMedia, tmdb: null };
     expect(chooseStill(quote, noTmdb)).toEqual({ source: "anilist-banner", src: "https://s4.anilist.co/banner.jpg" });
 
@@ -56,7 +56,7 @@ describe("image fallback chain", () => {
     expect(chooseStill(quote, noBanner)).toEqual({ source: "anilist-cover", src: "https://s4.anilist.co/cover.jpg" });
   });
 
-  it("falls back to TMDB backdrops being empty, then to a gradient", () => {
+  it("uses a gradient when there are no stills", () => {
     const emptyTmdb: TitleMedia = { tmdb: { ...fullMedia.tmdb!, backdrops: [] }, anilist: null };
     expect(chooseStill(quote, emptyTmdb)).toEqual({ source: "gradient" });
     expect(chooseStill(quote, { tmdb: null, anilist: null })).toEqual({ source: "gradient" });
@@ -75,7 +75,7 @@ describe("image fallback chain", () => {
     expect(chooseAccent("anime", { tmdb: null, anilist: null })).toBe(DEFAULT_ACCENT);
   });
 
-  it("links to TMDB's watch page, or AniList when there is no TMDB entry", () => {
+  it("links to TMDB, else AniList", () => {
     expect(chooseInfoLink(fullMedia)?.href).toBe("https://www.themoviedb.org/movie/10/watch");
     expect(chooseInfoLink({ tmdb: null, anilist: fullMedia.anilist })?.href).toBe("https://anilist.co/anime/20");
     expect(chooseInfoLink(null)).toBeNull();
@@ -102,7 +102,7 @@ describe("image loader", () => {
     expect(at(1200)).toBe("https://image.tmdb.org/t/p/original/poster.jpg");
   });
 
-  it("never returns the src unchanged for TMDB images and passes others through", () => {
+  it("resizes TMDB images and passes others through", () => {
     const src = tmdbSrc("/still.jpg", "backdrop");
     for (const width of [16, 400, 828, 1280, 3840]) expect(imageLoader({ src, width })).not.toBe(src);
     expect(imageLoader({ src: "https://s4.anilist.co/x.jpg", width: 640 })).toBe("https://s4.anilist.co/x.jpg");

@@ -97,7 +97,7 @@
   to { transform: scale(1.14) translate3d(var(--kb-x, 1.5%), var(--kb-y, -1%), 0); }
 }
 
-/* Subtitle words appear one after another, like a line being spoken. */
+/* --i and --word-step are set per word in quote-figure.tsx. */
 .subtitle-word {
   display: inline;
   opacity: 0;
@@ -109,7 +109,6 @@
   to { opacity: 1; }
 }
 
-/* The sun disc rises a little on load. */
 .sun-rise {
   animation: sun-rise 2.2s var(--ease-soft) both;
 }
@@ -176,7 +175,6 @@
     radial-gradient(circle var(--notch) at var(--perf) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
 }
 
-/* Share sheet: a native popover that rises from the bottom. */
 .share-sheet {
   opacity: 0;
   transform: translate3d(0, 14px, 0);

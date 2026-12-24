@@ -6,8 +6,7 @@ import type { QuoteType } from "@/lib/quotes/types";
 import type { RawFind } from "./build";
 import { userAgent } from "./sources";
 
-/** One title's quotes from a source that serves a whole show at once. */
-export type ShowBatch = {
+type ShowBatch = {
   title: string;
   year: number;
   type: QuoteType;

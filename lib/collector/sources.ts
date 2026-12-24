@@ -5,10 +5,10 @@ import type { QuoteType } from "@/lib/quotes/types";
 import { guessYear, parseWikiquotePage, type WikiQuote } from "./wikitext";
 
 export const ANIMECHAN_BASE = "https://api.animechan.io/v1";
-/** Animechan's free tier: 10 requests per hour per IP. */
-export const ANIMECHAN_HOURLY_LIMIT = 10;
-/** With an Animechan Premium key (ANIMECHAN_API_KEY), the limit is 1,000 per hour. */
-export const ANIMECHAN_PREMIUM_HOURLY_LIMIT = 1000;
+const WIKIQUOTE_API = "https://en.wikiquote.org/w/api.php";
+// Animechan allows 10 requests an hour per IP, or 1,000 with a Premium key (ANIMECHAN_API_KEY).
+const ANIMECHAN_HOURLY_LIMIT = 10;
+const ANIMECHAN_PREMIUM_HOURLY_LIMIT = 1000;
 
 function animechanKey(): string | undefined {
   return process.env.ANIMECHAN_API_KEY?.trim() || undefined;
@@ -17,7 +17,6 @@ function animechanKey(): string | undefined {
 export function animechanHourlyLimit(): number {
   return animechanKey() ? ANIMECHAN_PREMIUM_HOURLY_LIMIT : ANIMECHAN_HOURLY_LIMIT;
 }
-const WIKIQUOTE_API = "https://en.wikiquote.org/w/api.php";
 
 export function userAgent(): string {
   const contact = process.env.COLLECTOR_CONTACT?.trim() || "no contact set";
@@ -34,7 +33,7 @@ const AnimechanResponse = z.object({
   data: z.union([z.array(z.unknown()), z.unknown()]),
 });
 
-export type AnimeQuote = { text: string; character: string; anime: string };
+type AnimeQuote = { text: string; character: string; anime: string };
 
 /** One page (5 quotes) of an anime's quotes from Animechan. */
 export async function fetchAnimechanPage(
@@ -69,14 +68,11 @@ const SearchResponse = z.object({
 
 const MediaWikiError = z.object({ error: z.object({ code: z.string() }) });
 
-/**
- * MediaWiki reports busy servers and replication lag as a 200 with an `error`
- * body. Those are worth one polite retry; anything else is returned as is.
- */
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 let lastWikiRequest = 0;
 const ATTEMPTS = 3;
 
+/** MediaWiki reports maxlag and busy servers as a 200 with an `error` body; those are retried. */
 async function requestMediaWiki(url: URL, options: RequestOptions): Promise<ApiResult<unknown>> {
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     // Wikimedia asks for one request at a time; keep a gap between them.
@@ -104,16 +100,9 @@ const ParseResponse = z.object({
   parse: z.object({ title: z.string(), wikitext: z.string() }),
 });
 
-export type WikiquotePage = { title: string; url: string; year: number | null; quotes: WikiQuote[] };
+type WikiquotePage = { title: string; url: string; year: number | null; quotes: WikiQuote[] };
 
-/**
- * Picks the Wikiquote page for a title from search results, strictly: the exact
- * title, or the title with a disambiguation like "(2004 film)" or "(TV series)".
- * Films and series prefer the disambiguated page, so "Norwegian Wood (film)"
- * wins over the novel. Anything else is rejected rather than risk crediting
- * quotes to the wrong title.
- */
-export type PageHint = {
+type PageHint = {
   year?: number | null;
   type?: QuoteType | null;
   allowExact?: boolean;
@@ -121,6 +110,7 @@ export type PageHint = {
   alternates?: readonly string[];
 };
 
+/** Strict on purpose: only the exact title or a "(film)"/"(TV series)" variant, so quotes are never credited to the wrong title. */
 export function pickWikiquotePage(results: readonly string[], title: string, hint: PageHint = {}): string | null {
   const names = [title, ...(hint.alternates ?? [])];
   for (const name of names) {
@@ -146,7 +136,7 @@ function pickForName(results: readonly string[], title: string, hint: PageHint):
 
   const normalized = results.map((result) => ({ result, key: normalizeForCompare(result) }));
   for (const suffix of suffixes) {
-    if (suffix === null || suffix === undefined) continue;
+    if (suffix === null) continue;
     if (suffix === "" && !allowExact) continue;
     const target = suffix ? `${wanted} ${suffix}` : wanted;
     const match = normalized.find((entry) => entry.key === target);
@@ -155,7 +145,6 @@ function pickForName(results: readonly string[], title: string, hint: PageHint):
   return null;
 }
 
-/** Finds the Wikiquote page for a title, using the strict matching above. */
 export async function findWikiquotePage(
   title: string,
   options: RequestOptions = {},
@@ -176,7 +165,7 @@ export async function findWikiquotePage(
   return { ok: true, data: pickWikiquotePage(parsed.data.query.search.map((item) => item.title), title, hint) };
 }
 
-export function wikiquoteUrl(pageTitle: string): string {
+function wikiquoteUrl(pageTitle: string): string {
   return `https://en.wikiquote.org/wiki/${encodeURIComponent(pageTitle.replace(/ /g, "_"))}`;
 }
 

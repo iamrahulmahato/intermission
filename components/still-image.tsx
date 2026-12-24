@@ -26,10 +26,7 @@ type Props = {
   className?: string;
 };
 
-/**
- * The image behind a quote, sitting on a gradient in the accent color.
- * If the image fails to load, only the gradient remains: never a broken image.
- */
+/** If the image fails to load, only the accent gradient shows. */
 export function StillImage({
   still,
   accent,

@@ -13,12 +13,6 @@ describe("data/quotes.json", () => {
     // Only entry numbers, ids and messages are shown on failure, never quote text.
     expect(problems).toEqual([]);
   });
-
-  it("has unique ids", () => {
-    const source = readFileSync(join(process.cwd(), "data/quotes.json"), "utf8");
-    const quotes = parseQuotesFile(parseJsonSafely(source, "data/quotes.json"));
-    expect(new Set(quotes.map((q) => q.id)).size).toBe(quotes.length);
-  });
 });
 
 describe("quote schema", () => {
@@ -45,7 +39,7 @@ describe("quote schema", () => {
     ]);
   });
 
-  it("checks that the TMDB media type matches the quote type", () => {
+  it("matches TMDB media type to quote type", () => {
     const problems = problemsFor([
       makeQuote({ id: "m", type: "movie", tmdb: { id: 1, mediaType: "tv" } }),
       makeQuote({ id: "s", type: "series", tmdb: { id: 1, mediaType: "movie" } }),
@@ -56,7 +50,7 @@ describe("quote schema", () => {
     ]);
   });
 
-  it("rejects bad ids, empty moods, unknown moods, duplicates and stray fields", () => {
+  it("rejects bad ids, moods and extra fields", () => {
     const problems = problemsFor([
       makeQuote({ id: "Not Kebab" }),
       makeQuote({ id: "no-moods", moods: [] }),
@@ -69,14 +63,14 @@ describe("quote schema", () => {
     expect(problems[3]?.message).toBe("has the same mood twice");
   });
 
-  it("reports duplicate ids with the first entry that used them", () => {
+  it("reports duplicate ids", () => {
     const problems = problemsFor([makeQuote({ id: "same" }), makeQuote({ id: "same" })]);
     expect(problems).toEqual([
       { entry: 2, id: "same", path: "id", message: "is already used by entry #1" },
     ]);
   });
 
-  it("says a field is missing instead of a type error", () => {
+  it("reports missing fields", () => {
     const entry: Record<string, unknown> = { ...makeQuote({ id: "gap" }) };
     delete entry.character;
     expect(problemsFor([entry])).toEqual([
@@ -84,7 +78,7 @@ describe("quote schema", () => {
     ]);
   });
 
-  it("throws a readable error that names the entry and never includes quote text", () => {
+  it("names the entry, not the text", () => {
     const entries = [makeQuote({ id: "fine", text: secret }), makeQuote({ id: "broken", text: secret, moods: [] })];
     let error: unknown;
     try {

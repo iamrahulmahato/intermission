@@ -6,12 +6,10 @@ import { ShuffleIcon } from "./icons";
 
 const RING = "M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0";
 
-/** A round amber button inside a slowly turning ring of text. Picks any quote at random. */
 export function SurpriseButton({ ids }: { ids: readonly string[] }) {
   const router = useRouter();
 
   const surprise = () => {
-    if (ids.length === 0) return;
     const id = ids[Math.floor(Math.random() * ids.length)];
     if (id) router.push(`/q/${encodeURIComponent(id)}`);
   };

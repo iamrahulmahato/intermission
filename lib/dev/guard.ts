@@ -1,4 +1,3 @@
-/** The owner's tools (/dev/add, /dev/review) only exist while running `npm run dev`. */
 export function isDevToolsEnabled(): boolean {
   return process.env.NODE_ENV === "development";
 }

@@ -4,12 +4,13 @@ import { allQuotes } from "@/lib/quotes";
 import { getQuoteView } from "@/lib/quotes/views";
 import { pickForDay, utcDayKey } from "@/lib/select/daily";
 import { NextIcon } from "./icons";
-import { SaveButton, ShareButton, secondaryButton } from "./quote-actions";
+import { SaveButton, ShareButton } from "./quote-actions";
 import { QuoteFigure } from "./quote-figure";
 import { Sticker } from "./sticker";
 import { StillImage } from "./still-image";
+import { secondaryButton } from "./styles";
 
-/** The same quote for everyone on a given UTC day. Rechecked hourly so it turns over soon after midnight. */
+/** Cached hourly so the pick turns over soon after UTC midnight. */
 async function getDailyQuote() {
   "use cache";
   cacheLife("hours");

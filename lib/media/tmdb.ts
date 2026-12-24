@@ -18,7 +18,7 @@ function lenientArray<T extends z.ZodType>(item: T) {
     );
 }
 
-const optionalString = z.string().nullish().catch(null);
+const nullableString = z.string().nullish().catch(null);
 
 const ImageSchema = z.object({
   file_path: z.string().startsWith("/"),
@@ -33,16 +33,16 @@ export type TmdbImage = z.output<typeof ImageSchema>;
 
 const DetailsSchema = z.object({
   id: z.number(),
-  title: optionalString,
-  name: optionalString,
-  release_date: optionalString,
-  first_air_date: optionalString,
-  tagline: optionalString,
-  overview: optionalString,
-  poster_path: optionalString,
-  backdrop_path: optionalString,
+  title: nullableString,
+  name: nullableString,
+  release_date: nullableString,
+  first_air_date: nullableString,
+  tagline: nullableString,
+  overview: nullableString,
+  poster_path: nullableString,
+  backdrop_path: nullableString,
   images: z
-    .object({ backdrops: lenientArray(ImageSchema), posters: lenientArray(ImageSchema) })
+    .object({ backdrops: lenientArray(ImageSchema) })
     .nullish()
     .catch(null),
 });
@@ -50,24 +50,23 @@ const DetailsSchema = z.object({
 const SearchItemSchema = z.object({
   id: z.number(),
   media_type: z.enum(["movie", "tv", "person"]).optional(),
-  title: optionalString,
-  name: optionalString,
-  original_title: optionalString,
-  original_name: optionalString,
-  release_date: optionalString,
-  first_air_date: optionalString,
-  poster_path: optionalString,
-  backdrop_path: optionalString,
-  overview: optionalString,
-  original_language: optionalString,
+  title: nullableString,
+  name: nullableString,
+  original_title: nullableString,
+  original_name: nullableString,
+  release_date: nullableString,
+  first_air_date: nullableString,
+  poster_path: nullableString,
+  backdrop_path: nullableString,
+  overview: nullableString,
+  original_language: nullableString,
   genre_ids: z.array(z.number()).catch([]),
   origin_country: z.array(z.string()).catch([]),
-  popularity: z.number().catch(0),
 });
 
 const SearchSchema = z.object({ results: lenientArray(SearchItemSchema) });
 
-export type TmdbTitle = {
+type TmdbTitle = {
   id: number;
   mediaType: "movie" | "tv";
   title: string;
@@ -102,10 +101,7 @@ function authHeaders(token: string): HeadersInit {
   return { Authorization: `Bearer ${token}`, accept: "application/json" };
 }
 
-/**
- * Backdrops ranked by: no language (no text burned in), then wide, then high
- * resolution, then well voted (a small prior keeps 1-vote images in check).
- */
+/** Prefer no language (no burned-in text), then wide, then high-res, then well voted; the vote prior keeps 1-vote images in check. */
 export function rankBackdrops(images: readonly TmdbImage[]): TmdbImage[] {
   const score = (image: TmdbImage) => {
     const ratio = image.aspect_ratio || (image.height ? image.width / image.height : 0);
@@ -128,7 +124,6 @@ export function rankBackdrops(images: readonly TmdbImage[]): TmdbImage[] {
     .map(({ image }) => image);
 }
 
-/** The TMDB tagline, or the first sentence of the overview when there is none. */
 export function taglineOrFirstSentence(
   tagline: string | null | undefined,
   overview: string | null | undefined,
@@ -141,7 +136,6 @@ export function taglineOrFirstSentence(
   return sentence.length > 180 ? `${sentence.slice(0, 177).trimEnd()}…` : sentence;
 }
 
-/** Details and images for one title in a single request (images are appended). */
 export async function fetchTmdbTitle(
   ref: TmdbRef,
   token: string | undefined,

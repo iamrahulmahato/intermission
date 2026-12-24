@@ -4,7 +4,7 @@ export type Mood = {
   line: string;
   /** Decorative Japanese label, shown next to the English one. */
   ja: string;
-  /** Muted signal color. All pass 4.5:1 as text on the ink background. */
+  /** Each passes 4.5:1 contrast as text on the ink background. */
   color: string;
 };
 
@@ -95,15 +95,10 @@ export const MOOD_SLUGS = MOODS.map((mood) => mood.slug) as [
   ...MoodSlug[],
 ];
 
-export function isMoodSlug(value: string): value is MoodSlug {
-  return (MOOD_SLUGS as readonly string[]).includes(value);
-}
-
 export function getMood(slug: string): (typeof MOODS)[number] | undefined {
   return MOODS.find((mood) => mood.slug === slug);
 }
 
-/** "01" to "10", used for the slate-style numbering. */
 export function moodNumber(slug: MoodSlug): string {
   const index = MOODS.findIndex((mood) => mood.slug === slug);
   return String(index + 1).padStart(2, "0");

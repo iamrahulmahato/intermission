@@ -22,8 +22,7 @@ function coprimeStep(n: number): number {
 }
 
 /**
- * Deterministic pick for a UTC day. Over any n consecutive days, each of the
- * n items is picked exactly once, so there are no back-to-back repeats.
+ * Over any n consecutive days each item is picked once, so there are no back-to-back repeats.
  * `salt` gives each mood its own rotation.
  */
 export function pickForDay<T extends { id: string }>(

@@ -1,27 +1,23 @@
-export const TMDB_IMAGE_HOST = "https://image.tmdb.org/t/p";
+const TMDB_IMAGE_HOST = "https://image.tmdb.org/t/p";
 
-export type TmdbImageKind = "backdrop" | "poster";
+type TmdbImageKind = "backdrop" | "poster";
 
 /** TMDB's own fixed widths. Anything wider uses "original". */
-export const TMDB_SIZES: Record<TmdbImageKind, readonly number[]> = {
+const TMDB_SIZES: Record<TmdbImageKind, readonly number[]> = {
   backdrop: [300, 780, 1280],
   poster: [185, 342, 500, 780],
 };
 
-export function tmdbSizeFor(kind: TmdbImageKind, width: number): string {
+function tmdbSizeFor(kind: TmdbImageKind, width: number): string {
   const size = TMDB_SIZES[kind].find((candidate) => candidate >= width);
   return size ? `w${size}` : "original";
 }
 
-/** A fixed-size URL, for places that don't go through next/image (OG images, emails). */
 export function tmdbImageUrl(path: string, kind: TmdbImageKind, width: number): string {
   return `${TMDB_IMAGE_HOST}/${tmdbSizeFor(kind, width)}${path}`;
 }
 
-/**
- * The `src` we hand to next/image. The custom loader reads `kind` from the
- * query string and swaps in the right TMDB size for each requested width.
- */
+/** `?kind=` tells the custom image loader which TMDB size list to use. */
 export function tmdbSrc(path: string, kind: TmdbImageKind): string {
   return `${TMDB_IMAGE_HOST}/original${path}?kind=${kind}`;
 }

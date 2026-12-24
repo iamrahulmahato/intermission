@@ -12,7 +12,6 @@ const sizeClass: Record<Size, string> = {
   sm: "text-lg leading-snug",
 };
 
-/** Splits into words so they can fade in one after another, like a subtitle being spoken. */
 function SubtitleWords({ text }: { text: string }) {
   const parts = text.split(/(\s+)/);
   const wordCount = parts.filter((part) => part.trim()).length;
@@ -62,7 +61,7 @@ function SpoilerGate({ quote, size, onReveal }: { quote: QuoteView; size: Size; 
   );
 }
 
-export function Credit({ quote, showDevBadge }: { quote: QuoteView; showDevBadge: boolean }) {
+function Credit({ quote, showDevBadge }: { quote: QuoteView; showDevBadge: boolean }) {
   const translation =
     quote.translation === "sub" ? "English sub" : quote.translation === "dub" ? "English dub" : null;
   return (
@@ -94,7 +93,6 @@ type FigureProps = {
   showContext?: boolean;
 };
 
-/** A quote styled like a film subtitle, in a blockquote with a cited title. */
 export function QuoteFigure({
   quote,
   size = "lg",

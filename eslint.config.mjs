@@ -5,16 +5,8 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-    // Local reference material, not code:
-    "inspire/**",
-    "some-personal-quote-collection/**",
-  ]),
+  // Local reference material, not code.
+  globalIgnores(["inspire/**", "some-personal-quote-collection/**"]),
 ]);
 
 export default eslintConfig;
