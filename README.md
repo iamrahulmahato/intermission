@@ -1,148 +1,126 @@
-# Intermission (幕間)
+<p align="center">
+  <img src="docs/logo.svg" alt="Intermission (幕間): Every story has a hard middle. Yours isn't over." width="100%">
+</p>
 
-*Every story has a hard middle. Yours isn't over.*
+# Intermission
 
-A small, free website for people having a hard time. Pick what you're going through (heartbreak, feeling low, burnt out…) and get a comforting line from a movie, series or anime, shown like a film subtitle over a still from that title.
+A small website for hard days. Pick what you're going through, and it shows a comforting line from a movie, series or anime, styled like a film subtitle over a still from that title.
 
-No accounts, no ads, no tracking. Saved quotes stay in the visitor's browser.
+No accounts, no ads, no tracking. Saved quotes stay in your browser.
 
-> The working name was "Second Act". To rename the site, edit `lib/site.ts`. The same file holds your Instagram credit (`maker`) and the notes shown under "A note from Rahul" (`makerNotes`, one per day).
+<p align="center">
+  <img src="docs/screenshot-home.png" alt="Home page: the tagline over a striped sunset" width="49%">
+  <img src="docs/screenshot-moods.png" alt="Eleven mood cards, from Heartbreak to Need perspective" width="49%">
+</p>
+<p align="center">
+  <img src="docs/screenshot-end-card.png" alt="End card after the last quote of a mood, with Pop and Fizz on a couch" width="49%">
+  <img src="docs/screenshot-mobile.png" alt="Home page on a phone" width="22%">
+</p>
 
----
+## Features
 
-## 1. What you need
+- **Eleven moods**, from Heartbreak to Need perspective. Each one plays a quote at a time over a still from its title, with letterbox bars and a subtitle-style reveal.
+- **No repeats in a visit.** The player remembers what you've seen. Filter by movies, series or anime, move with the arrow keys or a swipe, and press S to save.
+- **Quote of the day**, the same for everyone on a given UTC day, and a "Surprise me" button.
+- **Sharing.** Every quote has its own page and Open Graph image. Share opens the phone's share sheet, copies a link, or downloads a post (1080x1350) or story (1080x1920) image.
+- **Saved quotes** live in localStorage. You can also browse by title, and a "Watch it when you're ready" card shows each title's poster and tagline with a link to TMDB or AniList.
+- **Spoilers** stay blurred until tapped, and never show in link previews.
+- **Help is one tap away.** Every page links to a help page with free, confidential helplines by country.
+- **Accessible:** full keyboard support, visible focus, AA contrast over the stills, and animations turn off for people who ask for reduced motion.
+- **Owner tools** that only exist while running `npm run dev`: type in a quote yourself, or review quotes the collector found and approve them.
 
-- [Node.js](https://nodejs.org) 22 or newer (check with `node --version`)
-- A free [TMDB](https://www.themoviedb.org) account, for stills and posters
-- A code editor, and a terminal (PowerShell, Terminal, etc.)
+## Tech stack
 
-## 2. Get a TMDB token (5 minutes)
+Next.js 16 (App Router, Cache Components, Turbopack), React 19, TypeScript, Tailwind CSS 4, Motion, Zod and Vitest. Stills and posters come from the TMDB API, anime art and colors from AniList. Hosted on Vercel.
 
-1. Create an account at [themoviedb.org/signup](https://www.themoviedb.org/signup) and confirm your email.
-2. Open **Settings → API** ([themoviedb.org/settings/api](https://www.themoviedb.org/settings/api)).
-3. Click **Create** (or **Request an API key**), choose **Developer**, accept the terms.
-4. Fill in the form. For "Type of use" pick *Personal* or *Website*; the URL can be your future Vercel address.
-5. Back on the API page, copy the long **API Read Access Token** (it starts with `eyJ`). You don't need the shorter "API Key".
+## How it works
 
-Keep the token private: it goes in `.env.local`, which git ignores.
+- **Quotes** live in `data/quotes.json`. A Zod schema checks the file before every build. Error messages name the entry and the problem, never the quote text.
+- **Pages are prerendered.** Media is fetched once per title and cached with `"use cache"`: for days normally, and for minutes after an API failure so it retries soon. A failing API never breaks a page.
+- **Images** fall back in order: a pinned still, one of the title's top TMDB backdrops (picked by a hash of the quote id, so quotes from one title get different stills), the AniList banner or cover, then a gradient in the title's accent color. A custom `next/image` loader maps widths to TMDB's own image sizes, so no image optimizer is needed.
+- **Browser state** (saved quotes, what you've seen) uses small `useSyncExternalStore` stores over localStorage and sessionStorage. The server renders the opening quote, so hydration always matches.
+- **Quote of the day** steps through the list with a stride that shares no factor with its length, so every quote comes up once every n days and never twice in a row.
+- **Share images** are rendered on the server with `next/og` and self-hosted fonts.
+- **SEO:** page titles and descriptions, canonical URLs, a sitemap of every page, robots rules, and JSON-LD (WebSite, BreadcrumbList, Quotation).
 
-## 3. Run it on your computer
+### Getting quotes in
+
+Quotes are not pulled live from an API. The free tiers are rate-limited, the APIs have no moods, and some lines are too dark for someone having a bad night. Instead:
+
+1. `npm run collect` fetches candidates from Wikiquote, Animechan and a few show quote APIs into `data/candidates.json`, which git ignores. It respects rate limits, skips what it already has, and prints counts only.
+2. `npm run ocr` reads the text in your own screenshots with Tesseract, on your machine.
+3. `/dev/review` suggests moods from the words in each line, flags dark words, and lets you approve or reject. Approved quotes move into `data/quotes.json`.
+4. `/dev/add` is for typing a quote yourself, with a TMDB title search and a still picker.
+
+A lock file keeps the dev server and the collector from overwriting each other. Quotes must be word for word and credited to the character, title and year; anime uses the official English sub or dub. Lines that romanticize revenge, self-harm or giving up are left out.
+
+## Run it locally
+
+You need Node.js 22.12 or newer and a free TMDB account.
 
 ```bash
 npm install
-cp .env.example .env.local      # on Windows PowerShell: Copy-Item .env.example .env.local
-```
-
-Open `.env.local` and paste your token after `TMDB_READ_TOKEN=`. Then:
-
-```bash
+cp .env.example .env.local   # PowerShell: Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Visit [http://localhost:3000](http://localhost:3000). Without a token the site still works; it shows soft gradients instead of stills.
+In `.env.local`, paste your TMDB **API Read Access Token** (themoviedb.org, Settings → API) after `TMDB_READ_TOKEN=`. Without it the site still runs, with gradients instead of stills.
 
-## 4. Add a quote
-
-The site starts with two placeholder quotes. Add real ones with the owner tools, which only exist while `npm run dev` is running (they return 404 on the live site):
-
-1. Go to [http://localhost:3000/dev/add](http://localhost:3000/dev/add).
-2. On the left, your screenshots from `some-personal-quote-collection/QUOTES` appear one at a time. Click **Search this title** to look the title up on TMDB.
-3. Pick the right result. Type, year and the TMDB id fill in. Anime also gets its AniList id.
-4. Optionally pin a still you like.
-5. Type the quote **exactly** as the subtitle or dub says it, the character, and pick at least one mood.
-6. For anime (and non-English films), choose **Official sub** or **Official dub**.
-7. Tick **spoiler** if the line gives away a twist. It will stay blurred until tapped.
-8. Click **Save quote**. It's appended to `data/quotes.json` with `verified: true`, and you can **Mark done** on the screenshot.
-
-Quotes should leave someone feeling a little lighter. Skip lines that glamorize revenge, self-harm, or giving up. The full rules are in `.kiro/steering/content-rules.md`.
-
-Once you have a few real quotes, remove the two starter placeholders:
-
-```bash
-npx tsx scripts/remove-placeholders.ts
-```
-
-### Check the file
-
-`npm run validate` checks `data/quotes.json` against the schema. Every build runs it too. If something is wrong, the message names the entry and the problem, for example:
-
-```
-data/quotes.json has 1 problem:
-  - entry #4 (id "example-movie-2000-example-character-1x2y3z4"): moods needs at least one mood
-```
-
-## 5. Get quotes from the APIs
-
-The APIs can't feed the live pages directly: Animechan's free tier allows only 10 requests an hour for the whole site, neither source has moods, and some lines are too dark for someone having a hard night. So the collector fetches them in advance, and you approve them in one place.
-
-```bash
-npm run collect -- --list                         # every title in data/collect-list.json
-npm run collect -- "Good Will Hunting"            # one movie or series: Wikiquote
-npm run collect -- "Naruto" --anime --pages 2     # one anime: Animechan
-```
-
-Edit `data/collect-list.json` to choose the titles. Each entry can have `type`, `year`, `page` (exact Wikiquote page), `query` (the name Animechan uses, if it differs), `sources` (`["animechan", "wikiquote"]`) and `exact: false` (only accept "(film)"-style Wikiquote pages). Anime is looked up on both Animechan and Wikiquote.
-
-`--list` also fetches, once, the whole-show sources: the Web Series Quotes collection (34 series), the Lucifer, Stranger Things and Better Call Saul quote APIs, and the Ron Swanson Quotes API (Parks and Recreation).
-
-Animechan's free tier allows 10 requests an hour. Add `--wait` and the collector keeps going, pausing until the next slot opens, until every title is done (leave it running). An Animechan Premium key in `ANIMECHAN_API_KEY` raises the limit to 1,000 an hour.
-
-### Your own screenshots
-
-```bash
-npm run ocr                  # reads every screenshot it hasn't read yet
-npm run ocr -- --limit 20    # try a few first
-```
-
-This reads the text in `some-personal-quote-collection/QUOTES` with Tesseract OCR, on your computer (nothing is uploaded), looks each title up on TMDB from the file name, and saves the lines as candidates. In `/dev/review`, pick **From my screenshots**: each one shows its screenshot next to the text, so you can fix misread words, add who says it, and join a line that runs across two screenshots. Screenshot quotes are never in "Approve all ready".
-
-Options for one title: `--movie`, `--series`, `--anime` (otherwise it guesses with AniList), `--year 1997`, `--page "Exact Wikiquote Page"`, `--query "Animechan name"`, `--pages N` (Animechan pages of 5 quotes), `--force` (fetch a title again).
-
-- Candidates go to `data/candidates.json` with no moods and `verified: false`. The collector only prints counts.
-- Animechan's free tier allows **10 requests per hour**; the collector tracks this in `data/collector-state.json` and tells you when the next slot frees up.
-- Titles already fetched are skipped, and so are quotes already on the site or rejected before.
-- Review them at [http://localhost:3000/dev/review](http://localhost:3000/dev/review). Moods are suggested from the words in each line (at most two; "Need perspective" only when nothing else fits or the line is clearly reflective), and lines that mention things like death or revenge are flagged. Candidates with a mood, a year, a character, no flag and a sensible length are marked **Ready**: **Approve all ready** publishes them in one click (as unverified). Look at the rest one by one: trim long speeches, fix moods, tick "I checked the wording" if you compared it with the film, then **Approve** or **Reject**.
-- Wikiquote text is CC BY-SA 4.0. Approved quotes keep a link to their source page, shown on the quote's page.
-
-`data/candidates.json` and `data/collector-state.json` are git-ignored, so unreviewed text never gets published.
-
-## 6. Check everything
-
-```bash
-npm run check     # lint + type-check + tests
-npm run build     # production build (validates quotes first)
-```
-
-## 7. Deploy to Vercel (free)
-
-1. Put the project on GitHub: create an empty repository, then
-   ```bash
-   git remote add origin https://github.com/<you>/intermission.git
-   git push -u origin main
-   ```
-2. Sign in at [vercel.com](https://vercel.com) with GitHub and click **Add New → Project**. Import the repository.
-3. Under **Environment Variables**, add `TMDB_READ_TOKEN` with your token. Optionally add `SITE_URL` (for example `https://intermission.vercel.app`) once you know your domain.
-4. Click **Deploy**. Every push to `main` deploys again.
-
-Media is cached for a day, the quote of the day turns over hourly at most, and share images are cached by Vercel's CDN, so the free plan is plenty.
-
-## How it fits together
-
-| Path | What it is |
+| Variable | Used for |
 |---|---|
-| `data/quotes.json` | The quotes. Validated with Zod (`lib/quotes/schema.ts`). |
-| `lib/moods.ts` | The eleven moods: labels, lines, Japanese labels, colors. |
-| `lib/media/` | TMDB and AniList clients, the image fallback chain, the TMDB image loader. |
-| `lib/select/` | The no-repeat shuffle and the quote of the day. |
-| `app/` | Pages: home, `/mood/[slug]`, `/q/[id]` (with OG and share images), `/titles`, `/favorites`, `/help`, `/about`, and `/dev/*`. |
-| `scripts/` | `validate-quotes`, `collect`, `remove-placeholders`, `fetch-fonts`, `check-media` (API smoke test), `debug-wikiquote` (page structure, no text), `init-data`. |
-| `.kiro/` | Steering rules and the spec. |
+| `TMDB_READ_TOKEN` | Stills, posters and taglines |
+| `SITE_URL` | Absolute URLs in share links and Open Graph images. Optional on Vercel |
+| `GOOGLE_SITE_VERIFICATION` | Google Search Console's HTML tag check. Optional |
+| `SCREENSHOTS_DIR`, `COLLECTOR_CONTACT`, `ANIMECHAN_API_KEY` | Owner tools only. Optional |
 
-**Fonts** are self-hosted in `assets/fonts/web` (Dela Gothic One, Zen Kaku Gothic New, DotGothic16, SIL Open Font License). The Japanese file only contains the characters the UI uses. If you add new Japanese text, run `npx tsx scripts/fetch-fonts.ts` again.
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server, including the owner tools at `/dev/add` and `/dev/review` |
+| `npm run build` | Validate `data/quotes.json`, then build |
+| `npm run check` | Lint, type-check and run the tests |
+| `npm run validate` | Check `data/quotes.json` against the schema |
+| `npm run collect -- --list` | Collect candidates for every title in `data/collect-list.json`. Add `--wait` to keep going through rate limits |
+| `npm run ocr` | Read your screenshots into candidates |
+
+`npx tsx scripts/check-media.ts` checks the TMDB and AniList connection. `npx tsx scripts/fetch-fonts.ts` refreshes the self-hosted fonts after you add Japanese text to the UI.
+
+## Tests
+
+Vitest covers the quote schema (including the real data file), the no-repeat player, the quote of the day, the image fallback chain and loader, API errors (rate limits, timeouts, bad JSON), the Wikiquote parser, the show sources, OCR text cleanup, mood suggestions and the owner tools' file writes. Tests use made-up quotes only.
+
+## Deploy
+
+The site runs on Vercel's free plan. Import the GitHub repository in Vercel, add `TMDB_READ_TOKEN` as an environment variable, and deploy. Every push to `main` deploys again.
+
+To appear in Google search, add the site in [Google Search Console](https://search.google.com/search-console), verify it with the HTML tag method (put the token in `GOOGLE_SITE_VERIFICATION` and redeploy), and submit `/sitemap.xml`.
+
+## Project structure
+
+| Path | What's there |
+|---|---|
+| `app/` | Pages, Open Graph and share image routes, sitemap, robots, and the owner tools under `app/dev/` |
+| `components/` | UI components; `components/dev/` holds the owner tools |
+| `lib/quotes/` | Schema, parsing, ids, title grouping and page data |
+| `lib/media/` | TMDB and AniList clients, the image fallback chain and loader |
+| `lib/select/` | Player logic and the quote of the day |
+| `lib/storage/` | localStorage and sessionStorage stores |
+| `lib/collector/` | Quote sources, the Wikiquote parser, mood suggestions, OCR text cleanup |
+| `lib/share/` | Server-rendered share cards |
+| `lib/dev/` | Owner tool helpers: the shared file lock and quote file writes |
+| `lib/site.ts`, `lib/moods.ts` | Site name, tagline and credits; the eleven moods |
+| `data/` | `quotes.json` and the collector's title list |
+| `scripts/` | Collector, OCR, validation, font download and API check |
+| `tests/` | Vitest tests |
 
 ## Credits
 
 - Stills, posters and taglines: [TMDB](https://www.themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB.
 - Anime art and colors: [AniList](https://anilist.co).
-- Candidate quotes: [Wikiquote](https://en.wikiquote.org) (CC BY-SA 4.0) and [Animechan](https://animechan.io).
-- All quotes, stills and posters belong to their rights holders.
+- Candidate quotes: [Wikiquote](https://en.wikiquote.org) (CC BY-SA 4.0, credited on each quote's page) and [Animechan](https://animechan.io).
+- Fonts: Dela Gothic One, Zen Kaku Gothic New and DotGothic16, under the SIL Open Font License.
+- Helplines: [Find A Helpline](https://findahelpline.com).
+- Quotes, stills and posters belong to their rights holders.
+
+Made by Rahul ([@iamrahulmahato](https://www.instagram.com/iamrahulmahato/)).
