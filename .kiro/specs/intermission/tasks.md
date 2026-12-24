@@ -38,6 +38,6 @@ Each task ends with `npm run lint`, `npm run typecheck`, and `npm test` passing.
 
 - [ ] Replace the draft notes in `lib/site.ts` (`makerNotes`) with your own words.
 
-- [ ] Add real quotes through `/dev/add`, then remove the two placeholders with `npx tsx scripts/remove-placeholders.ts`.
+- [x] Add real quotes through `/dev/add`, then remove the two placeholders with `npx tsx scripts/remove-placeholders.ts`.
 - [ ] Deploy to Vercel and set `TMDB_READ_TOKEN` (and `SITE_URL` once the domain is known).
 - [ ] Run Lighthouse on the deployed site once real stills are in place.
