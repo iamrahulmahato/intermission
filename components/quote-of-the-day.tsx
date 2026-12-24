@@ -26,14 +26,9 @@ export async function QuoteOfTheDay() {
   return (
     <section aria-labelledby="qotd-title" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
       <div className="mb-6 flex flex-wrap items-center gap-4">
-        <div>
-          <p className="slate text-bone-faint">
-            02 · <span lang="ja">今日</span>
-          </p>
-          <h2 id="qotd-title" className="mt-1 font-display text-3xl sm:text-4xl">
-            Quote of the day
-          </h2>
-        </div>
+        <h2 id="qotd-title" className="font-display text-3xl sm:text-4xl">
+          Quote of the day
+        </h2>
         <Sticker>
           <time dateTime={day}>Today</time> · <span lang="ja">今日の一言</span>
         </Sticker>

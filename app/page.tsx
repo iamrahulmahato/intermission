@@ -26,10 +26,7 @@ export default function HomePage() {
         </span>
 
         <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-10 sm:px-6 sm:pt-16">
-          <p className="slate text-bone-dim">
-            00 · <span lang="ja">{site.nameJa}</span> · {site.name}
-          </p>
-          <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.6rem,1.1rem+6.6vw,6.6rem)] leading-[0.98] tracking-tight [text-shadow:0_2px_30px_rgb(13_12_11/0.6)]">
+          <h1 className="max-w-4xl font-display text-[clamp(2.6rem,1.1rem+6.6vw,6.6rem)] leading-[0.98] tracking-tight [text-shadow:0_2px_30px_rgb(13_12_11/0.6)]">
             {site.taglineStart}
             <span className="mt-2 block text-amber">{site.taglineEnd}</span>
           </h1>
@@ -59,10 +56,7 @@ export default function HomePage() {
       <MoodMarquee />
 
       <section id="moods" aria-labelledby="moods-title" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-14 sm:px-6">
-        <p className="slate text-bone-faint">
-          01 · <span lang="ja">気分</span>
-        </p>
-        <h2 id="moods-title" className="mt-1 font-display text-3xl sm:text-4xl">
+        <h2 id="moods-title" className="font-display text-3xl sm:text-4xl">
           What are you going through?
         </h2>
         <p className="mt-2 max-w-xl text-bone-dim">
