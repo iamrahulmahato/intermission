@@ -2,13 +2,6 @@
 
 # dependencies
 /node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
 
 # testing
 /coverage
@@ -26,9 +19,6 @@
 
 # debug
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
 
 # env files (.env.example is committed on purpose)
 .env*
@@ -41,16 +31,21 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# personal reference material: screenshots and design inspiration stay local
+# personal reference folders stay local
 /some-personal-quote-collection/
 /inspire/
 
+# assistant and editor files stay local
+/.kiro/
+/AGENTS.md
+/PROMPT.md
+
 # temp files written by the dev tools
 /data/*.tmp
-# local copies of data/quotes.json made by migration scripts
+# backups made by migration scripts
 /data/backups/
 
-# collector work files: unreviewed candidates stay local (remove these lines to sync them)
+# collector work files stay local
 /data/candidates.json
 /data/collector-state.json
 /data/.write.lock
