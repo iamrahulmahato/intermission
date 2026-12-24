@@ -3,7 +3,7 @@ import { TitlesGrid } from "@/components/titles-grid";
 import { getAllTitleViews } from "@/lib/quotes/views";
 
 export const metadata: Metadata = {
-  title: "Browse by title",
+  title: "Browse quotes by movie, series and anime",
   description: "Every movie, series and anime with quotes on the site.",
   alternates: { canonical: "/titles" },
 };

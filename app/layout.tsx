@@ -53,13 +53,17 @@ const dotJa = localFont({
 
 const fontVariables = [display, displayJa, sans, dot, dotJa].map((font) => font.variable).join(" ");
 
+const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
-  title: { default: `${site.name}: ${fullTagline}`, template: `%s · ${site.name}` },
-  description: site.description,
+  title: { default: `${site.name}: comforting quotes from movies, series and anime`, template: `%s · ${site.name}` },
+  description: `${fullTagline} ${site.description}`,
   applicationName: site.name,
+  authors: [{ name: site.maker.name, url: site.maker.instagramUrl }],
   openGraph: { siteName: site.name, type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
+  verification: googleVerification ? { google: googleVerification } : undefined,
 };
 
 export const viewport: Viewport = {

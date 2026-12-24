@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { JsonLd, breadcrumbList } from "@/components/json-ld";
 import { QuoteCard } from "@/components/quote-card";
 import { StillImage } from "@/components/still-image";
 import { allTitles, getQuotesForTitle, getTitle } from "@/lib/quotes";
 import { TYPE_LABELS } from "@/lib/quotes/types";
 import { getQuoteViews, getTitleViews } from "@/lib/quotes/views";
+import { site } from "@/lib/site";
 
 export function generateStaticParams() {
   return allTitles.length > 0 ? allTitles.map((title) => ({ slug: title.slug })) : [{ slug: "none" }];
@@ -18,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/titles/[slug]">):
   if (!title) return {};
   const count = title.quoteIds.length;
   return {
-    title: `${title.title} (${title.year})`,
+    title: `Quotes from ${title.title} (${title.year})`,
     description: `${count === 1 ? "A comforting line" : `${count} comforting lines`} from ${title.title}.`,
     alternates: { canonical: `/titles/${title.slug}` },
   };
@@ -33,6 +35,13 @@ async function TitleStage({ params }: { params: PageProps<"/titles/[slug]">["par
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbList([
+          { name: site.name, path: "/" },
+          { name: "Titles", path: "/titles" },
+          { name: `${title.title} (${title.year})`, path: `/titles/${title.slug}` },
+        ])}
+      />
       <header className="relative isolate overflow-hidden">
         <StillImage
           still={title.still}

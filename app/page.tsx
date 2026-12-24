@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd, absoluteUrl } from "@/components/json-ld";
 import { MakerNote } from "@/components/maker-note";
 import { MoodCard } from "@/components/mood-card";
 import { MoodMarquee } from "@/components/mood-marquee";
@@ -9,11 +11,26 @@ import { MOODS, moodNumber } from "@/lib/moods";
 import { allQuotes } from "@/lib/quotes";
 import { site } from "@/lib/site";
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
 export default function HomePage() {
   const ids = allQuotes.map((quote) => quote.id);
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: site.name,
+          alternateName: site.nameJa,
+          url: absoluteUrl("/"),
+          description: site.description,
+          inLanguage: "en",
+        }}
+      />
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute -right-28 top-10 w-[21rem] opacity-35 sm:-right-10 sm:top-6 sm:w-[30rem] sm:opacity-55 lg:right-[4%] lg:opacity-90">
           <Sun id="hero-sun" className="sun-rise w-full" />
