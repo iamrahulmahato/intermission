@@ -43,7 +43,8 @@ export default function HomePage() {
         </span>
 
         <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-10 sm:px-6 sm:pt-16">
-          <h1 className="max-w-4xl font-display text-[clamp(2.6rem,1.1rem+6.6vw,6.6rem)] leading-[0.98] tracking-tight [text-shadow:0_2px_30px_rgb(13_12_11/0.6)]">
+          {/* Also scales with screen height, and the cap keeps it to three lines on desktop, so the whole hero fits on a laptop screen. */}
+          <h1 className="max-w-4xl font-display text-[length:clamp(2.6rem,min(1.1rem_+_6.6vw,34svh_-_10.25rem),5.75rem)] leading-[0.98] tracking-tight [text-shadow:0_2px_30px_rgb(13_12_11/0.6)]">
             {site.taglineStart}
             <span className="mt-2 block text-amber">{site.taglineEnd}</span>
           </h1>
