@@ -9,7 +9,7 @@ export function MoodCard({ mood, number, wide = false }: Props) {
     <Link
       href={`/mood/${mood.slug}`}
       style={{ "--mood": mood.color } as CSSProperties}
-      className={`group relative flex min-h-40 overflow-hidden rounded-2xl border border-line bg-ink-2 p-3.5 transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-x-1 hover:-translate-y-1 hover:border-(--mood)/50 hover:shadow-[5px_5px_0_0_var(--mood)] active:translate-x-0 active:translate-y-0 active:scale-[0.97] active:shadow-none sm:min-h-44 sm:p-5 ${
+      className={`group @container relative flex min-h-40 overflow-hidden rounded-2xl border border-line bg-ink-2 p-3.5 transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-x-1 hover:-translate-y-1 hover:border-(--mood)/50 hover:shadow-[5px_5px_0_0_var(--mood)] active:translate-x-0 active:translate-y-0 active:scale-[0.97] active:shadow-none sm:min-h-44 sm:p-5 ${
         wide ? "flex-col justify-between gap-4 sm:min-h-36 sm:flex-row sm:items-end sm:gap-8" : "flex-col justify-between gap-4"
       }`}
     >
@@ -20,7 +20,14 @@ export function MoodCard({ mood, number, wide = false }: Props) {
         </span>
       </div>
       <div className={`relative ${wide ? "sm:flex-1" : ""}`}>
-        <h3 className={`font-display leading-tight ${wide ? "text-xl sm:text-3xl" : "text-lg sm:text-2xl"}`}>{mood.label}</h3>
+        {/* 12.5cqi scales the title with the card, so "Overthinking" (7.7em wide) always fits. */}
+        <h3
+          className={`font-display leading-tight ${
+            wide ? "text-xl sm:text-3xl" : "text-[length:min(1.125rem,12.5cqi)] sm:text-[length:min(1.5rem,12.5cqi)]"
+          }`}
+        >
+          {mood.label}
+        </h3>
         <p className="mt-1.5 text-[0.8125rem] leading-snug text-bone-dim sm:text-sm">{mood.line}</p>
       </div>
       <span
