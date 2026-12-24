@@ -8,6 +8,8 @@ A small website for hard days. Pick what you're going through, and it shows a co
 
 No accounts, no ads, no tracking. Saved quotes stay in your browser.
 
+**Live site:** [intermission-ivory.vercel.app](https://intermission-ivory.vercel.app)
+
 <p align="center">
   <img src="docs/screenshot-home.png" alt="Home page: the tagline over a striped sunset" width="49%">
   <img src="docs/screenshot-moods.png" alt="Eleven mood cards, from Heartbreak to Need perspective" width="49%">
