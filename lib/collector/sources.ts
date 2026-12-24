@@ -7,6 +7,16 @@ import { guessYear, parseWikiquotePage, type WikiQuote } from "./wikitext";
 export const ANIMECHAN_BASE = "https://api.animechan.io/v1";
 /** Animechan's free tier: 10 requests per hour per IP. */
 export const ANIMECHAN_HOURLY_LIMIT = 10;
+/** With an Animechan Premium key (ANIMECHAN_API_KEY), the limit is 1,000 per hour. */
+export const ANIMECHAN_PREMIUM_HOURLY_LIMIT = 1000;
+
+function animechanKey(): string | undefined {
+  return process.env.ANIMECHAN_API_KEY?.trim() || undefined;
+}
+
+export function animechanHourlyLimit(): number {
+  return animechanKey() ? ANIMECHAN_PREMIUM_HOURLY_LIMIT : ANIMECHAN_HOURLY_LIMIT;
+}
 const WIKIQUOTE_API = "https://en.wikiquote.org/w/api.php";
 
 export function userAgent(): string {
@@ -35,7 +45,10 @@ export async function fetchAnimechanPage(
   const url = new URL(`${ANIMECHAN_BASE}/quotes`);
   url.searchParams.set("anime", anime);
   url.searchParams.set("page", String(page));
-  const result = await requestJson(url, { headers: { accept: "application/json", "user-agent": userAgent() } }, options);
+  const key = animechanKey();
+  const headers: Record<string, string> = { accept: "application/json", "user-agent": userAgent() };
+  if (key) headers.Authorization = `Bearer ${key}`;
+  const result = await requestJson(url, { headers }, options);
   if (!result.ok) return result;
 
   const parsed = AnimechanResponse.safeParse(result.data);

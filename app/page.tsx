@@ -69,11 +69,15 @@ export default function HomePage() {
           Pick the one that&apos;s closest. There&apos;s no wrong answer, and you can always pick another.
         </p>
         <ul className="mt-8 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-5">
-          {MOODS.map((mood) => (
-            <li key={mood.slug} className="grid">
-              <MoodCard mood={mood} number={moodNumber(mood.slug)} />
-            </li>
-          ))}
+          {MOODS.map((mood, index) => {
+            // An odd card out gets the whole last row, so the grid never ends with a gap.
+            const alone = index === MOODS.length - 1 && MOODS.length % 2 === 1;
+            return (
+              <li key={mood.slug} className={`grid ${alone ? "col-span-2 lg:col-span-5" : ""}`}>
+                <MoodCard mood={mood} number={moodNumber(mood.slug)} wide={alone} />
+              </li>
+            );
+          })}
         </ul>
       </section>
 

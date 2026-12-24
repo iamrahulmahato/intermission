@@ -82,6 +82,35 @@ export function approveCandidate(
   });
 }
 
+/**
+ * Joins a screenshot candidate with the next one (a line split across two
+ * subtitle frames). The first keeps the combined text the owner sees; the
+ * second is removed without being remembered as rejected.
+ */
+export function joinCandidates(firstId: string, secondId: string, text: string): Promise<void> {
+  return withFileLock(async () => {
+    const raw = await readJsonArray(DATA_FILES.candidates, "data/candidates.json");
+    const firstIndex = raw.findIndex((entry) => (entry as { id?: unknown }).id === firstId);
+    const secondIndex = raw.findIndex((entry) => (entry as { id?: unknown }).id === secondId);
+    if (firstIndex < 0 || secondIndex < 0) throw new Error("One of those candidates is no longer in the list. Reload the page.");
+    const [first, second] = parseCandidates([raw[firstIndex], raw[secondIndex]]).candidates;
+    if (!first || !second) throw new Error("Those candidates don't match the expected format.");
+    if (first.title !== second.title) throw new Error("Only lines from the same title can be joined.");
+
+    const joined: Candidate = {
+      ...first,
+      text: text.trim(),
+      moreScreenshots: [
+        ...(first.moreScreenshots ?? []),
+        ...(second.screenshot ? [second.screenshot] : []),
+        ...(second.moreScreenshots ?? []),
+      ],
+    };
+    const next = raw.flatMap((entry, index) => (index === secondIndex ? [] : index === firstIndex ? [joined] : [entry]));
+    await writeJsonFile(DATA_FILES.candidates, next);
+  });
+}
+
 export function rejectCandidate(candidateId: string): Promise<void> {
   return withFileLock(async () => {
     const removed = await removeCandidate(candidateId);

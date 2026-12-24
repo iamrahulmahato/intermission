@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { darkWords, suggestMoods } from "@/lib/collector/suggest";
+import { darkWords, moodStrength, suggestMoods } from "@/lib/collector/suggest";
 
 // Made-up sentences only.
 describe("mood suggestions", () => {
@@ -11,6 +11,12 @@ describe("mood suggestions", () => {
   it("matches whole words and phrases, not parts of words", () => {
     expect(suggestMoods("Please don't give up yet")).toContain("burnt-out");
     expect(suggestMoods("A gloveless hand")).not.toContain("heartbreak");
+  });
+
+  it("rates one common word as a weak match and several as a clear one", () => {
+    expect(moodStrength("A made-up line about the kettle and time")).toBe(1);
+    expect(moodStrength("Made-up: you are not alone, your friends are together with you")).toBeGreaterThanOrEqual(2);
+    expect(moodStrength("A made-up line about a kettle")).toBe(0);
   });
 
   it("returns at most three moods and nothing when no hint matches", () => {

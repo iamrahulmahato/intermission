@@ -96,6 +96,30 @@ export default function AboutPage() {
             .
           </li>
           <li>
+            Some series quotes were first found through fan-made quote collections:{" "}
+            <a href="https://github.com/yogeshwaran01/web-series-quotes" rel="noreferrer" className={linkClass}>
+              Web Series Quotes
+            </a>
+            , the{" "}
+            <a href="https://github.com/shadowoff09/lucifer-quotes" rel="noreferrer" className={linkClass}>
+              Lucifer
+            </a>
+            ,{" "}
+            <a href="https://github.com/shadowoff09/strangerthings-quotes" rel="noreferrer" className={linkClass}>
+              Stranger Things
+            </a>{" "}
+            and{" "}
+            <a href="https://github.com/shadowoff09/bcs-quotes" rel="noreferrer" className={linkClass}>
+              Better Call Saul
+            </a>{" "}
+            quote APIs, and the{" "}
+            <a href="https://github.com/jamesseanwright/ron-swanson-quotes" rel="noreferrer" className={linkClass}>
+              Ron Swanson Quotes
+            </a>{" "}
+            API.
+          </li>
+          <li>Many quotes come from the site owner&apos;s own collection of screenshots, typed up and checked by hand.</li>
+          <li>
             Type: Dela Gothic One, Zen Kaku Gothic New, and DotGothic16, all under the SIL Open Font License.
           </li>
           <li>

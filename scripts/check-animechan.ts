@@ -7,7 +7,7 @@
  *   npx tsx scripts/check-animechan.ts
  */
 import { existsSync } from "node:fs";
-import { ANIMECHAN_HOURLY_LIMIT, fetchAnimechanPage } from "../lib/collector/sources";
+import { animechanHourlyLimit, fetchAnimechanPage } from "../lib/collector/sources";
 import { rateWindow, updateState } from "../lib/collector/state";
 import { DATA_FILES } from "../lib/data-files";
 import { readJsonArray } from "../lib/dev/json-files";
@@ -29,7 +29,7 @@ async function main() {
   for (const [title, entries] of byTitle) {
     let allowed = true;
     await updateState((state) => {
-      const window = rateWindow(state.animechanRequests, ANIMECHAN_HOURLY_LIMIT, new Date());
+      const window = rateWindow(state.animechanRequests, animechanHourlyLimit(), new Date());
       state.animechanRequests = window.recent;
       if (window.remaining === 0) allowed = false;
       else state.animechanRequests.push(new Date().toISOString());

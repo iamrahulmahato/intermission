@@ -81,7 +81,20 @@ npm run collect -- "Good Will Hunting"            # one movie or series: Wikiquo
 npm run collect -- "Naruto" --anime --pages 2     # one anime: Animechan
 ```
 
-Edit `data/collect-list.json` to choose the titles. Each entry can have `type`, `year`, `page` (exact Wikiquote page) and `query` (the name Animechan uses, if it differs). Run `--list` again an hour later to pick up anime that hit the hourly limit.
+Edit `data/collect-list.json` to choose the titles. Each entry can have `type`, `year`, `page` (exact Wikiquote page), `query` (the name Animechan uses, if it differs), `sources` (`["animechan", "wikiquote"]`) and `exact: false` (only accept "(film)"-style Wikiquote pages). Anime is looked up on both Animechan and Wikiquote.
+
+`--list` also fetches, once, the whole-show sources: the Web Series Quotes collection (34 series), the Lucifer, Stranger Things and Better Call Saul quote APIs, and the Ron Swanson Quotes API (Parks and Recreation).
+
+Animechan's free tier allows 10 requests an hour. Add `--wait` and the collector keeps going, pausing until the next slot opens, until every title is done (leave it running). An Animechan Premium key in `ANIMECHAN_API_KEY` raises the limit to 1,000 an hour.
+
+### Your own screenshots
+
+```bash
+npm run ocr                  # reads every screenshot it hasn't read yet
+npm run ocr -- --limit 20    # try a few first
+```
+
+This reads the text in `some-personal-quote-collection/QUOTES` with Tesseract OCR, on your computer (nothing is uploaded), looks each title up on TMDB from the file name, and saves the lines as candidates. In `/dev/review`, pick **From my screenshots**: each one shows its screenshot next to the text, so you can fix misread words, add who says it, and join a line that runs across two screenshots. Screenshot quotes are never in "Approve all ready".
 
 Options for one title: `--movie`, `--series`, `--anime` (otherwise it guesses with AniList), `--year 1997`, `--page "Exact Wikiquote Page"`, `--query "Animechan name"`, `--pages N` (Animechan pages of 5 quotes), `--force` (fetch a title again).
 

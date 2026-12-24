@@ -23,6 +23,10 @@ export const CandidateSchema = z.strictObject({
   verified: z.literal(false),
   source: SourceSchema,
   collectedAt: z.iso.datetime(),
+  /** Set when the text was read (by OCR) from one of the owner's screenshots. */
+  screenshot: z.string().min(1).optional(),
+  /** Further screenshots joined into this candidate, in order. */
+  moreScreenshots: z.array(z.string().min(1)).optional(),
 });
 
 export type Candidate = z.infer<typeof CandidateSchema>;

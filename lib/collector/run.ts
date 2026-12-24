@@ -5,9 +5,11 @@ import { describeFailure } from "@/lib/media/http";
 import { normalizeForCompare } from "@/lib/quotes/ids";
 import type { QuoteSource } from "@/lib/quotes/schema";
 import type { QuoteType } from "@/lib/quotes/types";
+import { findInCatalogue, readCatalogue } from "./animechan-catalogue";
 import { buildCandidates, fingerprintsOf, type RawFind } from "./build";
 import { parseCandidates } from "./candidate-schema";
-import { ANIMECHAN_HOURLY_LIMIT, fetchAnimechanPage, fetchWikiquotePage, findWikiquotePage } from "./sources";
+import type { ShowSource } from "./show-sources";
+import { animechanHourlyLimit, fetchAnimechanPage, fetchWikiquotePage, findWikiquotePage } from "./sources";
 import { fetchedKey, rateWindow, readState, updateState, writeState } from "./state";
 
 export type CollectSource = "animechan" | "wikiquote";
@@ -86,24 +88,37 @@ export async function collectTitle(options: CollectOptions): Promise<CollectOutc
 
   if (sourceName === "animechan") {
     source = { name: "Animechan", url: null, license: null };
-    if (rateWindow(snapshot.animechanRequests, ANIMECHAN_HOURLY_LIMIT, new Date()).remaining === 0) {
-      const { nextFreeAt } = rateWindow(snapshot.animechanRequests, ANIMECHAN_HOURLY_LIMIT, new Date());
+    if (rateWindow(snapshot.animechanRequests, animechanHourlyLimit(), new Date()).remaining === 0) {
+      const { nextFreeAt } = rateWindow(snapshot.animechanRequests, animechanHourlyLimit(), new Date());
       return outcome("rate-limited", `Animechan's hourly limit is used up; next slot at ${nextFreeAt.toLocaleTimeString()}`);
     }
+    // With Animechan's catalogue on disk, ask for its exact name, and skip anime it doesn't have.
+    const known = [title, options.query ?? "", ...(anilist?.titles ?? [])].filter(Boolean);
+    const catalogue = await readCatalogue();
+    let animechanName = options.query ?? title;
+    if (catalogue) {
+      const entry = findInCatalogue(catalogue, known);
+      if (!entry) {
+        await markFetched(key, title, "Animechan", 0);
+        return outcome("not-found", `not in Animechan's catalogue (${catalogue.length} anime); add a "query" if it's listed under another name`);
+      }
+      animechanName = entry.name;
+      known.push(entry.name, entry.altName ?? "");
+    }
     // The names this anime goes by, so lines from other anime can be told apart.
-    const names = new Set([title, options.query ?? "", ...(anilist?.titles ?? [])].filter(Boolean).map(normalizeForCompare));
+    const names = new Set(known.filter(Boolean).map(normalizeForCompare));
 
     for (let page = 1; page <= options.pages; page++) {
       let allowed = true;
       await updateState((state) => {
-        const window = rateWindow(state.animechanRequests, ANIMECHAN_HOURLY_LIMIT, new Date());
+        const window = rateWindow(state.animechanRequests, animechanHourlyLimit(), new Date());
         state.animechanRequests = window.recent;
         if (window.remaining === 0) allowed = false;
         else state.animechanRequests.push(new Date().toISOString());
       });
       if (!allowed) break;
 
-      const result = await fetchAnimechanPage(options.query ?? title, page);
+      const result = await fetchAnimechanPage(animechanName, page);
       if (!result.ok) {
         if (page > 1) break;
         if (result.reason === "not-found") {
@@ -152,10 +167,32 @@ export async function collectTitle(options: CollectOptions): Promise<CollectOutc
     return outcome("empty", `no usable quotes on ${source.name}${note} (use --force to try again)`, 0, 0, otherAnime);
   }
 
-  return withFileLock(async () => {
+  const saved = await saveFinds({ key, title, year, type, anilistId: anilist?.id ?? null, source, finds });
+  if (!saved.ok) return outcome("failed", saved.error);
+  const note = otherAnime ? `, ${otherAnime} from other anime skipped` : "";
+  return outcome("saved", `from ${source.name}${note}`, saved.saved, saved.duplicates, otherAnime);
+}
+
+type SaveInput = {
+  /** Key in collector-state.json that records this fetch. */
+  key: string;
+  title: string;
+  year: number | null;
+  type: QuoteType | null;
+  anilistId: number | null;
+  source: QuoteSource;
+  finds: readonly RawFind[];
+  screenshot?: string;
+};
+
+type SaveResult = { ok: true; saved: number; duplicates: number } | { ok: false; error: string };
+
+/** Merges finds into data/candidates.json under the shared lock, skipping anything already known. */
+export function saveFinds(input: SaveInput): Promise<SaveResult> {
+  return withFileLock(async (): Promise<SaveResult> => {
     const quotesRaw = await readJsonArray(DATA_FILES.quotes, "data/quotes.json");
     const { candidates: existing, invalid } = parseCandidates(await readJsonArray(DATA_FILES.candidates, "data/candidates.json"));
-    if (invalid > 0) return outcome("failed", `data/candidates.json has ${invalid} entries that don't match the format.`);
+    if (invalid > 0) return { ok: false, error: `data/candidates.json has ${invalid} entries that don't match the format.` };
 
     const state = await readState();
     const known = new Set([
@@ -164,20 +201,57 @@ export async function collectTitle(options: CollectOptions): Promise<CollectOutc
       ...state.rejected,
     ]);
     const { candidates, duplicates } = buildCandidates({
-      finds,
-      title,
-      year,
-      type,
-      anilistId: anilist?.id ?? null,
-      source,
+      finds: input.finds,
+      title: input.title,
+      year: input.year,
+      type: input.type,
+      anilistId: input.anilistId,
+      source: input.source,
       known,
       now: new Date(),
+      ...(input.screenshot ? { screenshot: input.screenshot } : {}),
     });
 
     await writeJsonFile(DATA_FILES.candidates, [...existing, ...candidates]);
-    state.fetched[key] = { title, source: source.name, at: new Date().toISOString(), saved: candidates.length };
+    state.fetched[input.key] = { title: input.title, source: input.source.name, at: new Date().toISOString(), saved: candidates.length };
     await writeState(state);
-    const note = otherAnime ? `, ${otherAnime} from other anime skipped` : "";
-    return outcome("saved", `from ${source.name}${note}`, candidates.length, duplicates, otherAnime);
+    return { ok: true, saved: candidates.length, duplicates };
   });
+}
+
+/** Fetches a whole-show source (Lucifer, Stranger Things, the web-series dataset…) and saves each title. */
+export async function collectShowSource(source: ShowSource, force: boolean): Promise<CollectOutcome[]> {
+  const doneKey = `show:${source.key}`;
+  const state = await readState();
+  const previous = state.fetched[doneKey];
+  if (previous && !force) {
+    return [{ title: source.label, status: "skipped", saved: 0, duplicates: 0, otherAnime: 0, message: `already fetched on ${previous.at.slice(0, 10)} (saved ${previous.saved})` }];
+  }
+
+  const result = await source.fetch();
+  if (!result.ok) {
+    return [{ title: source.label, status: "failed", saved: 0, duplicates: 0, otherAnime: 0, message: describeFailure(result) }];
+  }
+
+  const outcomes: CollectOutcome[] = [];
+  let total = 0;
+  for (const batch of result.data) {
+    const saved = await saveFinds({
+      key: fetchedKey(source.key, batch.title),
+      title: batch.title,
+      year: batch.year,
+      type: batch.type,
+      anilistId: null,
+      source: batch.source,
+      finds: batch.finds,
+    });
+    if (!saved.ok) {
+      outcomes.push({ title: batch.title, status: "failed", saved: 0, duplicates: 0, otherAnime: 0, message: saved.error });
+      continue;
+    }
+    total += saved.saved;
+    outcomes.push({ title: batch.title, status: "saved", saved: saved.saved, duplicates: saved.duplicates, otherAnime: 0, message: `from ${batch.source.name}` });
+  }
+  await markFetched(doneKey, source.label, source.label, total);
+  return outcomes;
 }

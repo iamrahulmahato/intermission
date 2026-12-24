@@ -10,7 +10,7 @@ import {
   describeIssues,
   type ActionResult,
 } from "@/lib/dev/quote-input";
-import { addQuote, approveCandidate, rejectCandidate } from "@/lib/dev/quotes-file";
+import { addQuote, approveCandidate, joinCandidates, rejectCandidate } from "@/lib/dev/quotes-file";
 import type { TmdbRef } from "@/lib/quotes/schema";
 
 function token(): string | undefined {
@@ -98,6 +98,20 @@ export async function rejectCandidateAction(candidateId: unknown): Promise<Actio
   if (typeof candidateId !== "string" || !candidateId) return { ok: false, error: "Missing candidate id." };
   try {
     await rejectCandidate(candidateId);
+    return { ok: true, data: undefined };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function joinCandidatesAction(firstId: unknown, secondId: unknown, text: unknown): Promise<ActionResult> {
+  assertDevTools();
+  if (typeof firstId !== "string" || typeof secondId !== "string" || firstId === secondId) {
+    return { ok: false, error: "Pick two different candidates." };
+  }
+  if (typeof text !== "string" || !text.trim() || text.length > 2000) return { ok: false, error: "The joined text is empty or too long." };
+  try {
+    await joinCandidates(firstId, secondId, text);
     return { ok: true, data: undefined };
   } catch (error) {
     return failure(error);

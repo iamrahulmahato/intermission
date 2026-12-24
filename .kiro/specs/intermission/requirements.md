@@ -63,6 +63,9 @@ The content rules in `.kiro/steering/content-rules.md` apply to everything below
 | missing-someone | Missing someone | I miss someone I can't get back. |
 | burnt-out | Burnt out | I'm tired of trying. |
 | not-enough | Not good enough | Everyone seems better than me. |
+| perspective | Need perspective | I want to see things differently. |
+
+The last mood was added later for thought-provoking lines. It follows the same content rules: reflective, never bleak.
 
 ## 3. Pages
 

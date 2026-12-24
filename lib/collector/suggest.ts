@@ -45,6 +45,11 @@ const MOOD_HINTS: Record<MoodSlug, readonly string[]> = {
     "strong", "strength", "stronger", "weak", "weakness", "worth", "better", "enough", "believe", "yourself", "talent",
     "special", "proud", "brave", "courage", "hero", "deserve", "capable", "matter", "matters", "confidence", "great",
   ],
+  perspective: [
+    "life", "world", "truth", "true", "meaning", "time", "people", "human", "humans", "understand", "learn", "learned",
+    "change", "nothing", "everything", "real", "reality", "why", "wisdom", "free", "freedom", "universe", "exist",
+    "existence", "nature", "perspective", "point of view", "the way", "sometimes", "the only", "simple", "beauty",
+  ],
 };
 
 /** Words that often mean a line is too dark for this site. A flag, not a verdict. */
@@ -62,14 +67,27 @@ function countHits(haystack: string, hints: readonly string[]): number {
   return hints.reduce((sum, hint) => (haystack.includes(` ${hint} `) ? sum + 1 : sum), 0);
 }
 
-/** Up to `max` moods whose hints appear in the text, strongest first. */
-export function suggestMoods(text: string, max = 3): MoodSlug[] {
+function scores(text: string) {
   const haystack = normalize(text);
   return MOODS.map((mood, order) => ({ slug: mood.slug, order, score: countHits(haystack, MOOD_HINTS[mood.slug]) }))
     .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score || a.order - b.order)
+    .sort((a, b) => b.score - a.score || a.order - b.order);
+}
+
+/** Up to `max` moods whose hints appear in the text, strongest first. */
+export function suggestMoods(text: string, max = 3): MoodSlug[] {
+  return scores(text)
     .slice(0, max)
     .map((entry) => entry.slug);
+}
+
+/**
+ * How clearly a line fits its best mood: the number of different hint words
+ * it matches. One common word ("life", "time") is a weak signal; two or more
+ * is a fair guess.
+ */
+export function moodStrength(text: string): number {
+  return scores(text)[0]?.score ?? 0;
 }
 
 /** The dark hint words found in the text, so the reviewer knows why it was flagged. */

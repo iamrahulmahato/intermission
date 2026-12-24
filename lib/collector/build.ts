@@ -2,7 +2,7 @@ import { slugify, textFingerprint } from "@/lib/quotes/ids";
 import type { QuoteSource, QuoteType } from "@/lib/quotes/schema";
 import type { Candidate } from "./candidate-schema";
 
-export type RawFind = { text: string; character: string };
+export type RawFind = { text: string; character: string; screenshot?: string };
 
 export type BuildInput = {
   finds: readonly RawFind[];
@@ -14,6 +14,8 @@ export type BuildInput = {
   /** Fingerprints already in quotes.json, candidates.json, or rejected before. */
   known: ReadonlySet<string>;
   now: Date;
+  /** File name of the owner's screenshot the text was read from, if any. */
+  screenshot?: string;
 };
 
 export type BuildResult = { candidates: Candidate[]; duplicates: number };
@@ -51,6 +53,7 @@ export function buildCandidates(input: BuildInput): BuildResult {
       verified: false,
       source: input.source,
       collectedAt: input.now.toISOString(),
+      ...((find.screenshot ?? input.screenshot) ? { screenshot: find.screenshot ?? input.screenshot } : {}),
     });
   }
 

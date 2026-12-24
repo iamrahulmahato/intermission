@@ -1,4 +1,4 @@
-import "server-only";
+// Used by the dev-only route and by scripts, so no "server-only" here (it throws outside Next).
 import { readdir } from "node:fs/promises";
 import { extname } from "node:path";
 import { getScreenshotsDir } from "@/lib/data-files";

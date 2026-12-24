@@ -79,6 +79,13 @@ export const MOODS = [
     ja: "劣等感",
     color: "#CDB28C",
   },
+  {
+    slug: "perspective",
+    label: "Need perspective",
+    line: "I want to see things differently.",
+    ja: "視点",
+    color: "#8CC7D9",
+  },
 ] as const satisfies readonly Mood[];
 
 export type MoodSlug = (typeof MOODS)[number]["slug"];

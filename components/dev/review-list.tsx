@@ -1,15 +1,19 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { approveCandidateAction, rejectCandidateAction } from "@/app/dev/actions";
+import { approveCandidateAction, joinCandidatesAction, rejectCandidateAction } from "@/app/dev/actions";
 import type { Candidate } from "@/lib/collector/candidate-schema";
-import { darkWords, suggestMoods } from "@/lib/collector/suggest";
+import { darkWords, moodStrength, suggestMoods } from "@/lib/collector/suggest";
 import { draftToInput, inputClass, labelClass, type QuoteDraft } from "./draft";
+import { QuickReview } from "./quick-review";
 import { QuoteFields } from "./quote-fields";
 import { TitleSearch } from "./title-search";
 
 const MAX_READY_LENGTH = 500;
+/** Very short lines are usually jokes or fragments, so they're checked by hand. */
+const MIN_READY_LENGTH = 40;
 
 function toDraft(candidate: Candidate): QuoteDraft {
   return {
@@ -29,12 +33,16 @@ function toDraft(candidate: Candidate): QuoteDraft {
 }
 
 /** Why a candidate can't be approved in bulk. Empty means it's ready. */
-function blockers(draft: QuoteDraft): string[] {
+function blockers(draft: QuoteDraft, candidate: Candidate): string[] {
   const reasons: string[] = [];
+  // OCR can misread a word, so text from a screenshot is always checked by eye.
+  if (candidate.screenshot) reasons.push("read from a screenshot, check the text");
   if (draft.moods.length === 0) reasons.push("no mood");
+  else if (candidate.moods.length === 0 && moodStrength(draft.text) < 2) reasons.push("mood is a weak guess");
   if (!/^\d{4}$/.test(draft.year)) reasons.push("no year");
   if (!draft.character.trim()) reasons.push("no character");
   if (draft.text.trim().length > MAX_READY_LENGTH) reasons.push("long speech, trim it");
+  if (draft.text.trim().length < MIN_READY_LENGTH) reasons.push("very short");
   if (darkWords(draft.text).length > 0) reasons.push("may be too dark");
   if (draft.type === "anime" && draft.translation === null) reasons.push("needs sub or dub");
   return reasons;
@@ -47,15 +55,43 @@ type CardProps = {
   draft: QuoteDraft;
   onChange: (patch: Partial<QuoteDraft>) => void;
   onDone: (result: Done) => void;
+  /** Joins this screenshot line with the next one of the same title. Returns an error message or null. */
+  onJoinNext?: () => Promise<string | null>;
 };
 
-function ReviewCard({ candidate, draft, onChange, onDone }: CardProps) {
+function ScreenshotStrip({ files }: { files: readonly string[] }) {
+  return (
+    <figure className="grid gap-2">
+      <div className={`grid gap-2 ${files.length > 1 ? "sm:grid-cols-2" : "max-w-2xl"}`}>
+        {files.map((file) => (
+          <div key={file} className="relative aspect-video overflow-hidden rounded-xl border border-line bg-ink">
+            <Image
+              src={`/dev/screenshots/${encodeURIComponent(file)}`}
+              alt={`Your screenshot ${file}`}
+              fill
+              loading="eager"
+              unoptimized
+              sizes="(min-width: 768px) 360px, 100vw"
+              className="object-contain"
+            />
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-bone-faint">
+        The text below was read from {files.length > 1 ? "these screenshots" : "this screenshot"} by OCR. Fix any misread words,
+        then add who says it.
+      </figcaption>
+    </figure>
+  );
+}
+
+function ReviewCard({ candidate, draft, onChange, onDone, onJoinNext }: CardProps) {
   const [checked, setChecked] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const flagged = darkWords(draft.text);
-  const reasons = blockers(draft);
+  const reasons = blockers(draft, candidate);
 
   const approve = () =>
     startTransition(async () => {
@@ -63,7 +99,8 @@ function ReviewCard({ candidate, draft, onChange, onDone }: CardProps) {
         candidateId: candidate.id,
         quote: draftToInput(draft),
         wordingChecked: checked,
-        source: candidate.source,
+        // Your own screenshots need no credit line on the site.
+        source: candidate.screenshot ? null : candidate.source,
       });
       if (result.ok) onDone({ kind: "approved", id: result.data.id });
       else setError(result.error);
@@ -90,6 +127,23 @@ function ReviewCard({ candidate, draft, onChange, onDone }: CardProps) {
           {reasons.length ? `Needs a look: ${reasons.join(", ")}` : "Ready"}
         </span>
       </div>
+
+      {candidate.screenshot ? <ScreenshotStrip files={[candidate.screenshot, ...(candidate.moreScreenshots ?? [])]} /> : null}
+      {onJoinNext ? (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() =>
+            startTransition(async () => {
+              const problem = await onJoinNext();
+              if (problem) setError(problem);
+            })
+          }
+          className="justify-self-start rounded-full border border-line px-4 py-2 text-sm hover:border-amber/50 disabled:opacity-60"
+        >
+          The line continues: join with the next screenshot
+        </button>
+      ) : null}
 
       {flagged.length > 0 ? (
         <p role="note" className="rounded-xl border border-ember/50 bg-ember/10 px-3 py-2 text-sm text-bone">
@@ -167,7 +221,7 @@ function ReviewCard({ candidate, draft, onChange, onDone }: CardProps) {
 }
 
 const PAGE = 15;
-type View = "all" | "ready" | "look";
+type View = "all" | "ready" | "look" | "screens";
 
 export function ReviewList({ initial }: { initial: Candidate[] }) {
   const [candidates, setCandidates] = useState(initial);
@@ -175,16 +229,48 @@ export function ReviewList({ initial }: { initial: Candidate[] }) {
     Object.fromEntries(initial.map((candidate) => [candidate.id, toDraft(candidate)])),
   );
   const [view, setView] = useState<View>("all");
+  const [layout, setLayout] = useState<"cards" | "list">("cards");
+  const [titleFilter, setTitleFilter] = useState("");
   const [shown, setShown] = useState(PAGE);
   const [log, setLog] = useState<{ approved: string[]; rejected: number; failed: number }>({ approved: [], rejected: 0, failed: 0 });
   const [bulkBusy, startBulk] = useTransition();
 
   const draftFor = (candidate: Candidate) => drafts[candidate.id] ?? toDraft(candidate);
   const readyIds = useMemo(
-    () => new Set(candidates.filter((c) => blockers(drafts[c.id] ?? toDraft(c)).length === 0).map((c) => c.id)),
+    () => new Set(candidates.filter((c) => blockers(drafts[c.id] ?? toDraft(c), c).length === 0).map((c) => c.id)),
     [candidates, drafts],
   );
-  const visible = candidates.filter((c) => (view === "all" ? true : view === "ready" ? readyIds.has(c.id) : !readyIds.has(c.id)));
+  const visible = candidates.filter(
+    (c) =>
+      (!titleFilter || c.title === titleFilter) &&
+      (view === "all" ? true : view === "ready" ? readyIds.has(c.id) : view === "screens" ? Boolean(c.screenshot) : !readyIds.has(c.id)),
+  );
+  const screenshotCount = candidates.filter((c) => c.screenshot).length;
+  const titleCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const c of candidates) counts.set(c.title, (counts.get(c.title) ?? 0) + 1);
+    return [...counts].sort((a, b) => a[0].localeCompare(b[0], "en"));
+  }, [candidates]);
+  const step = layout === "list" ? 100 : PAGE;
+
+  /** The next screenshot line of the same title, for joining a line split across frames. */
+  const nextScreenshotOf = (candidate: Candidate): Candidate | undefined => {
+    if (!candidate.screenshot) return undefined;
+    const index = candidates.findIndex((c) => c.id === candidate.id);
+    return candidates.slice(index + 1).find((c) => c.screenshot && c.title === candidate.title);
+  };
+
+  const join = async (first: Candidate, second: Candidate): Promise<string | null> => {
+    const text = `${draftFor(first).text.trim()} ${draftFor(second).text.trim()}`.replace(/\s+/g, " ");
+    const result = await joinCandidatesAction(first.id, second.id, text);
+    if (!result.ok) return result.error;
+    const more = [...(first.moreScreenshots ?? []), ...(second.screenshot ? [second.screenshot] : []), ...(second.moreScreenshots ?? [])];
+    setCandidates((current) =>
+      current.flatMap((c) => (c.id === second.id ? [] : c.id === first.id ? [{ ...c, text, moreScreenshots: more }] : [c])),
+    );
+    setDrafts((current) => ({ ...current, [first.id]: { ...draftFor(first), text } }));
+    return null;
+  };
 
   const finish = (id: string, result: Done) => {
     setCandidates((current) => current.filter((c) => c.id !== id));
@@ -208,7 +294,7 @@ export function ReviewList({ initial }: { initial: Candidate[] }) {
           candidateId: candidate.id,
           quote: draftToInput(draftFor(candidate)),
           wordingChecked: false,
-          source: candidate.source,
+          source: candidate.screenshot ? null : candidate.source,
         });
         if (result.ok) finish(candidate.id, { kind: "approved", id: result.data.id });
         else setLog((current) => ({ ...current, failed: current.failed + 1 }));
@@ -231,12 +317,44 @@ export function ReviewList({ initial }: { initial: Candidate[] }) {
             </>
           ) : null}
         </p>
-        <label className="ml-auto flex items-center gap-2 text-sm text-bone-dim">
+        <div className="ml-auto flex rounded-full border border-line p-0.5 text-sm" role="group" aria-label="Layout">
+          {(["cards", "list"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={layout === option}
+              onClick={() => setLayout(option)}
+              className={`rounded-full px-3 py-1 ${layout === option ? "bg-bone font-bold text-ink" : "text-bone-dim"}`}
+            >
+              {option === "cards" ? "Cards" : "Quick list"}
+            </button>
+          ))}
+        </div>
+        <label className="flex items-center gap-2 text-sm text-bone-dim">
+          Title
+          <select
+            className={`${inputClass} w-auto max-w-56 py-1.5`}
+            value={titleFilter}
+            onChange={(e) => {
+              setTitleFilter(e.target.value);
+              setShown(PAGE);
+            }}
+          >
+            <option value="">All titles ({titleCounts.length})</option>
+            {titleCounts.map(([title, count]) => (
+              <option key={title} value={title}>
+                {title} ({count})
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-sm text-bone-dim">
           Show
           <select className={`${inputClass} w-auto py-1.5`} value={view} onChange={(e) => { setView(e.target.value as View); setShown(PAGE); }}>
             <option value="all">All</option>
             <option value="ready">Ready</option>
             <option value="look">Needs a look</option>
+            <option value="screens">From my screenshots ({screenshotCount})</option>
           </select>
         </label>
         <button
@@ -255,18 +373,33 @@ export function ReviewList({ initial }: { initial: Candidate[] }) {
         </p>
       ) : null}
 
-      {visible.slice(0, shown).map((candidate) => (
-        <ReviewCard
-          key={candidate.id}
-          candidate={candidate}
-          draft={draftFor(candidate)}
-          onChange={(patch) => setDrafts((current) => ({ ...current, [candidate.id]: { ...draftFor(candidate), ...patch } }))}
-          onDone={(result) => finish(candidate.id, result)}
+      {layout === "list" ? (
+        <QuickReview
+          items={visible.slice(0, Math.max(shown, step))}
+          draftFor={draftFor}
+          reasonsFor={(candidate) => blockers(draftFor(candidate), candidate)}
+          onMoods={(candidate, moods) => setDrafts((current) => ({ ...current, [candidate.id]: { ...draftFor(candidate), moods } }))}
+          onApproved={(candidateId, quoteId) => finish(candidateId, { kind: "approved", id: quoteId })}
+          onRejected={(candidateId) => finish(candidateId, { kind: "rejected" })}
         />
-      ))}
-      {visible.length > shown ? (
-        <button type="button" onClick={() => setShown((n) => n + PAGE)} className="min-h-12 rounded-full border border-line">
-          Show {Math.min(PAGE, visible.length - shown)} more
+      ) : (
+        visible.slice(0, shown).map((candidate) => {
+          const next = nextScreenshotOf(candidate);
+          return (
+            <ReviewCard
+              key={candidate.id}
+              candidate={candidate}
+              draft={draftFor(candidate)}
+              onChange={(patch) => setDrafts((current) => ({ ...current, [candidate.id]: { ...draftFor(candidate), ...patch } }))}
+              onDone={(result) => finish(candidate.id, result)}
+              {...(next ? { onJoinNext: () => join(candidate, next) } : {})}
+            />
+          );
+        })
+      )}
+      {visible.length > Math.max(shown, step) ? (
+        <button type="button" onClick={() => setShown((n) => Math.max(n, step) + step)} className="min-h-12 rounded-full border border-line">
+          Show {Math.min(step, visible.length - Math.max(shown, step))} more
         </button>
       ) : null}
     </div>
