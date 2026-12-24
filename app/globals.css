@@ -14,7 +14,6 @@
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-spin-slow: spin 28s linear infinite;
-  --animate-marquee: marquee 60s linear infinite;
 }
 
 @theme inline {
@@ -116,11 +115,6 @@
 @keyframes sun-rise {
   from { transform: translate3d(0, 18%, 0); opacity: 0; }
   to { transform: translate3d(0, 0, 0); opacity: 1; }
-}
-
-@keyframes marquee {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
 }
 
 /* Pop and Fizz idle loop. */

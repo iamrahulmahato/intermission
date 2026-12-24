@@ -3,7 +3,6 @@ import Link from "next/link";
 import { JsonLd, absoluteUrl } from "@/components/json-ld";
 import { MakerNote } from "@/components/maker-note";
 import { MoodCard } from "@/components/mood-card";
-import { MoodMarquee } from "@/components/mood-marquee";
 import { QuoteOfTheDay } from "@/components/quote-of-the-day";
 import { Sun } from "@/components/sun";
 import { SurpriseButton } from "@/components/surprise-button";
@@ -70,8 +69,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      <MoodMarquee />
 
       <section id="moods" aria-labelledby="moods-title" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-14 sm:px-6">
         <h2 id="moods-title" className="font-display text-3xl sm:text-4xl">
